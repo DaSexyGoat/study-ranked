@@ -546,6 +546,13 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     backgroundColor: '#000',
   },
+  pagerView: {
+    flex: 1,
+  },
+  pageContainer: {
+    flex: 1,
+    backgroundColor: '#000',
+  },
   progressOverlayFullScreen: {
     position: 'absolute',
     left: 0,
@@ -587,6 +594,193 @@ const styles = StyleSheet.create({
     opacity: 0.5,
     textTransform: 'uppercase',
     letterSpacing: 2,
+  },
+  // Rankings Views
+  rankingsContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+  },
+  rankingsTitle: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 8,
+  },
+  rankingsSubtitle: {
+    fontSize: 16,
+    color: '#666',
+    marginBottom: 40,
+  },
+  loader: {
+    marginTop: 40,
+  },
+  rankingsList: {
+    width: '100%',
+    gap: 16,
+  },
+  rankingItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#1a1a1a',
+    padding: 16,
+    borderRadius: 16,
+  },
+  currentUserItem: {
+    backgroundColor: '#2a2a2a',
+    borderWidth: 2,
+    borderColor: '#6366f1',
+  },
+  rankingLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  rankNumber: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#666',
+    width: 40,
+  },
+  currentUserText: {
+    color: '#6366f1',
+  },
+  userAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    marginRight: 12,
+  },
+  userAvatarPlaceholder: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#333',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  avatarInitial: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  userInfo: {
+    flex: 1,
+  },
+  userName: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#fff',
+    marginBottom: 4,
+  },
+  liveIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  liveDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#10b981',
+    marginRight: 6,
+  },
+  liveText: {
+    fontSize: 12,
+    color: '#10b981',
+  },
+  rankingRight: {
+    alignItems: 'flex-end',
+  },
+  studyTime: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  // School Rankings
+  schoolRankingItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#1a1a1a',
+    padding: 16,
+    borderRadius: 16,
+  },
+  currentSchoolItem: {
+    backgroundColor: '#2a2a2a',
+    borderWidth: 2,
+    borderColor: '#6366f1',
+  },
+  schoolCrest: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#333',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  schoolLogo: {
+    fontSize: 24,
+  },
+  schoolInfo: {
+    flex: 1,
+  },
+  schoolName: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#fff',
+    marginBottom: 4,
+  },
+  schoolStats: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  schoolStatText: {
+    fontSize: 12,
+    color: '#666',
+  },
+  liveUpdate: {
+    fontSize: 12,
+    color: '#10b981',
+    marginTop: 2,
+  },
+  noSchoolContainer: {
+    alignItems: 'center',
+    marginTop: 40,
+  },
+  noSchoolText: {
+    fontSize: 16,
+    color: '#666',
+    marginTop: 16,
+  },
+  swipeHint: {
+    fontSize: 12,
+    color: '#444',
+    marginTop: 32,
+    textAlign: 'center',
+  },
+  // Pagination Dots
+  dotsContainer: {
+    position: 'absolute',
+    bottom: 40,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    zIndex: 10,
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#333',
+  },
+  dotActive: {
+    width: 24,
+    backgroundColor: '#6366f1',
   },
   dialogOverlay: {
     flex: 1,

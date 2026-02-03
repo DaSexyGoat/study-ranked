@@ -309,20 +309,8 @@ export function ImmersiveStudyMode({
   // Render Timer View (Page 1)
   const renderTimerView = () => (
     <View style={{ flex: 1, backgroundColor: '#000' }}>
-      {/* Bottom-to-top fill - DEBUG: Hard-coded to 50% red */}
-      <View 
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: '50%',
-          backgroundColor: '#ff0000',
-        }}
-      />
-      
-      {/* Centered timer content */}
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      {/* Centered timer content - pushed down 2 inches (144px) */}
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingTop: 144 }}>
         <GestureDetector gesture={tapGesture}>
           <View>
             <Animated.Text style={[styles.timer, timerGlowStyle, { color: '#fff' }]}>
@@ -331,13 +319,6 @@ export function ImmersiveStudyMode({
             <Text style={styles.hintText}>Tap to pause • Swipe for rankings</Text>
           </View>
         </GestureDetector>
-      </View>
-      
-      {/* DEBUG LABEL */}
-      <View style={{ position: 'absolute', top: 40, left: 20 }}>
-        <Text style={{ color: '#00ff00', fontSize: 16, fontWeight: 'bold' }}>
-          REBUILT FROM SCRATCH
-        </Text>
       </View>
     </View>
   );

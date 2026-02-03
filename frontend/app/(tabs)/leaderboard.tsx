@@ -893,4 +893,64 @@ const styles = StyleSheet.create({
     color: '#9ca3af',
     marginTop: 2,
   },
+  winnerBanner: {
+    marginHorizontal: 16,
+    marginVertical: 16,
+    backgroundColor: '#1a1a1a',
+    borderRadius: 16,
+    borderWidth: 2,
+    overflow: 'hidden',
+  },
+  winnerContent: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 16,
+  },
+  winnerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  winnerInfo: {
+    marginLeft: 12,
+    flex: 1,
+  },
+  winnerTitle: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#ffd700',
+    letterSpacing: 1,
+    marginBottom: 4,
+  },
+  winnerSchoolRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  winnerLogo: {
+    fontSize: 24,
+    marginRight: 8,
+  },
+  winnerName: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#fff',
+    flex: 1,
+  },
+  winnerRight: {
+    alignItems: 'flex-end',
+  },
+  winnerHours: {
+    fontSize: 28,
+    fontWeight: '900',
+  },
+  winnerLabel: {
+    fontSize: 11,
+    color: '#9ca3af',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  contributorsScroll: {
+    flex: 1,
+  },
 });

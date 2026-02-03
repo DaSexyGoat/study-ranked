@@ -942,8 +942,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  winnerLogo: {
-    fontSize: 24,
+  winnerLogoImage: {
+    width: 24,
+    height: 24,
     marginRight: 8,
   },
   winnerName: {

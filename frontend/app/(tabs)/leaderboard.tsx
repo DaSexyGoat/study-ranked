@@ -961,10 +961,10 @@ const styles = StyleSheet.create({
   },
   topContributorsTitle: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#fff',
     paddingHorizontal: 20,
-    paddingVertical: 12,
-    marginTop: 8,
+    paddingTop: 16,
+    paddingBottom: 8,
   },
 });

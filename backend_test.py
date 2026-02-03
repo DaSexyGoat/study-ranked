@@ -87,6 +87,10 @@ print('Test user and session created successfully');
         url = f"{BACKEND_URL}{endpoint}"
         headers = self.get_headers(auth)
         
+        # Debug output
+        if auth:
+            print(f"    DEBUG: Using session token: {self.session_token}")
+        
         try:
             if method.upper() == "GET":
                 response = requests.get(url, headers=headers, timeout=10)

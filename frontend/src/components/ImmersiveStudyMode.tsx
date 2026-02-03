@@ -309,11 +309,17 @@ export function ImmersiveStudyMode({
   // Render Timer View (Page 1)
   const renderTimerView = () => (
     <View style={styles.pageContainer}>
-      {/* Full-screen progress bar overlay (left-to-right fill) - only on timer view */}
-      <Animated.View style={[styles.progressOverlayFullScreen, progressBarStyle]} />
+      {/* Apple charging-style bottom-to-top fill */}
+      <Animated.View 
+        style={[styles.progressFillBottomToTop, progressBarStyle]} 
+        pointerEvents="none"
+      />
       
       {/* Background circle expansion */}
-      <Animated.View style={[styles.expandingCircle, circleStyle]} />
+      <Animated.View 
+        style={[styles.expandingCircle, circleStyle]} 
+        pointerEvents="none"
+      />
 
       {/* Main content - centered */}
       <GestureDetector gesture={tapGesture}>

@@ -88,16 +88,27 @@ export default function LeaderboardScreen() {
           });
           setFollowStatus(statusMap);
         }
-      } else if (leaderboardType === 'school' && user?.school_id) {
-        const response = await api.get(`/leaderboard/school/${user.school_id}`);
-        setUsers(response.data);
-        const schoolsResponse = await api.get('/schools/leaderboard');
-        setSchoolLeaderboard(schoolsResponse.data);
+      } else if (leaderboardType === 'school') {
+        // Fetch monthly school rankings for bar chart
+        const schoolsResponse = await api.get('/leaderboard/schools/monthly');
+        setSchoolsData(schoolsResponse.data);
+        
+        // If a school is selected, fetch its top contributors
+        if (selectedSchool) {
+          const response = await api.get(`/leaderboard/school/${selectedSchool.school_id}?period=month&limit=50`);
+          setUsers(response.data);
+        } else {
+          setUsers([]);
+        }
+        
+        // Keep old school leaderboard for backwards compatibility
+        const oldSchoolsResponse = await api.get('/schools/leaderboard');
+        setSchoolLeaderboard(oldSchoolsResponse.data);
       }
     } catch (error) {
       console.error('Failed to fetch leaderboard:', error);
     }
-  }, [leaderboardType, timePeriod, user]);
+  }, [leaderboardType, timePeriod, user, selectedSchool]);
 
   useEffect(() => {
     fetchLeaderboard();

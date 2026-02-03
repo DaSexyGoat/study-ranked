@@ -481,6 +481,102 @@ async def get_monthly_winner():
     winner = await db.schools.find_one({"is_monthly_winner": True}, {"_id": 0})
     return winner
 
+@api_router.post("/schools/seed-ontario")
+async def seed_ontario_universities():
+    """
+    Seed the database with major Ontario universities
+    Only creates schools that don't already exist
+    """
+    ontario_schools = [
+        {
+            "school_id": "uoft",
+            "name": "University of Toronto",
+            "colors": {"primary": "#1E3765", "secondary": "#FFFFFF"},
+            "logo": "🏛️",
+        },
+        {
+            "school_id": "queens",
+            "name": "Queen's University",
+            "colors": {"primary": "#002452", "secondary": "#FABD0F"},
+            "logo": "👑",
+        },
+        {
+            "school_id": "western",
+            "name": "Western University",
+            "colors": {"primary": "#4F2683", "secondary": "#FFFFFF"},
+            "logo": "🎓",
+        },
+        {
+            "school_id": "laurier",
+            "name": "Wilfrid Laurier University",
+            "colors": {"primary": "#6A3997", "secondary": "#FFC845"},
+            "logo": "🦅",
+        },
+        {
+            "school_id": "mcmaster",
+            "name": "McMaster University",
+            "colors": {"primary": "#A6192E", "secondary": "#FFD700"},
+            "logo": "⚔️",
+        },
+        {
+            "school_id": "waterloo",
+            "name": "University of Waterloo",
+            "colors": {"primary": "#000000", "secondary": "#FFD54F"},
+            "logo": "🦆",
+        },
+        {
+            "school_id": "tmu",
+            "name": "Toronto Metropolitan University",
+            "colors": {"primary": "#004c9b", "secondary": "#ffdc00"},
+            "logo": "🏙️",
+        },
+        {
+            "school_id": "york",
+            "name": "York University",
+            "colors": {"primary": "#E31837", "secondary": "#FFFFFF"},
+            "logo": "🦁",
+        },
+        {
+            "school_id": "carleton",
+            "name": "Carleton University",
+            "colors": {"primary": "#000000", "secondary": "#C0C0C0"},
+            "logo": "🐦",
+        },
+        {
+            "school_id": "ottawa",
+            "name": "University of Ottawa",
+            "colors": {"primary": "#8F001A", "secondary": "#006341"},
+            "logo": "🍁",
+        }
+    ]
+    
+    created = []
+    existing = []
+    
+    for school_data in ontario_schools:
+        # Check if school already exists
+        existing_school = await db.schools.find_one({"school_id": school_data["school_id"]})
+        if existing_school:
+            existing.append(school_data["name"])
+            continue
+        
+        school_doc = {
+            **school_data,
+            "total_study_hours": 0,
+            "member_count": 0,
+            "monthly_hours": 0,
+            "is_monthly_winner": False,
+            "created_at": datetime.now(timezone.utc)
+        }
+        await db.schools.insert_one(school_doc)
+        created.append(school_data["name"])
+    
+    return {
+        "message": "Ontario universities seeded",
+        "created": created,
+        "existing": existing
+    }
+
 # ======================= STUDY SESSION ROUTES =======================
 
 @api_router.post("/study/start")

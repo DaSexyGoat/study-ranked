@@ -291,6 +291,155 @@ export function ImmersiveStudyMode({
     onExit();
   };
 
+  // Render Timer View (Page 1)
+  const renderTimerView = () => (
+    <View style={styles.pageContainer}>
+      {/* Full-screen progress bar overlay (left-to-right fill) - only on timer view */}
+      <Animated.View style={[styles.progressOverlayFullScreen, progressBarStyle]} />
+      
+      {/* Background circle expansion */}
+      <Animated.View style={[styles.expandingCircle, circleStyle]} />
+
+      {/* Main content - wrap in GestureDetector */}
+      <GestureDetector gesture={tapGesture}>
+        <Animated.View style={styles.contentContainer}>
+          {/* Timer with glow */}
+          <View style={styles.timerWrapper}>
+            <Animated.Text style={[styles.timer, timerGlowStyle, { color: '#fff' }]}>
+              {formatTime(elapsedTime)}
+            </Animated.Text>
+            
+            {/* Subtle hint */}
+            <Text style={styles.hintText}>Tap to pause • Swipe for rankings</Text>
+          </View>
+        </Animated.View>
+      </GestureDetector>
+    </View>
+  );
+
+  // Render Personal Rankings View (Page 2)
+  const renderPersonalRankingsView = () => (
+    <View style={styles.pageContainer}>
+      <GestureDetector gesture={tapGesture}>
+        <View style={styles.rankingsContainer}>
+          <Text style={styles.rankingsTitle}>Personal Rankings</Text>
+          <Text style={styles.rankingsSubtitle}>Monthly Leaderboard</Text>
+          
+          {loadingRankings && personalRankings.length === 0 ? (
+            <ActivityIndicator size="large" color={accentColor} style={styles.loader} />
+          ) : (
+            <View style={styles.rankingsList}>
+              {personalRankings.map((user, index) => (
+                <View
+                  key={user.user_id}
+                  style={[
+                    styles.rankingItem,
+                    user.isCurrentUser && styles.currentUserItem,
+                  ]}
+                >
+                  <View style={styles.rankingLeft}>
+                    <Text style={[styles.rankNumber, user.isCurrentUser && styles.currentUserText]}>
+                      #{user.rank}
+                    </Text>
+                    {user.picture ? (
+                      <Image source={{ uri: user.picture }} style={styles.userAvatar} />
+                    ) : (
+                      <View style={[styles.userAvatarPlaceholder, user.isCurrentUser && { backgroundColor: accentColor }]}>
+                        <Text style={styles.avatarInitial}>{user.name?.charAt(0) || '?'}</Text>
+                      </View>
+                    )}
+                    <View style={styles.userInfo}>
+                      <Text style={[styles.userName, user.isCurrentUser && styles.currentUserText]}>
+                        {user.name}
+                      </Text>
+                      {user.is_studying && (
+                        <View style={styles.liveIndicator}>
+                          <View style={styles.liveDot} />
+                          <Text style={styles.liveText}>Studying now</Text>
+                        </View>
+                      )}
+                    </View>
+                  </View>
+                  <View style={styles.rankingRight}>
+                    <Text style={[styles.studyTime, user.isCurrentUser && styles.currentUserText]}>
+                      {formatHours(user.period_study_time || user.total_study_time || 0)}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
+          
+          <Text style={styles.swipeHint}>Swipe to see school rankings</Text>
+        </View>
+      </GestureDetector>
+    </View>
+  );
+
+  // Render School Rankings View (Page 3)
+  const renderSchoolRankingsView = () => (
+    <View style={styles.pageContainer}>
+      <GestureDetector gesture={tapGesture}>
+        <View style={styles.rankingsContainer}>
+          <Text style={styles.rankingsTitle}>School Rankings</Text>
+          <Text style={styles.rankingsSubtitle}>Monthly Competition</Text>
+          
+          {!userSchoolId ? (
+            <View style={styles.noSchoolContainer}>
+              <Ionicons name="school-outline" size={60} color="#666" />
+              <Text style={styles.noSchoolText}>Join a school to see rankings</Text>
+            </View>
+          ) : loadingRankings && schoolRankings.length === 0 ? (
+            <ActivityIndicator size="large" color={accentColor} style={styles.loader} />
+          ) : (
+            <View style={styles.rankingsList}>
+              {schoolRankings.map((school, index) => (
+                <View
+                  key={school.school_id}
+                  style={[
+                    styles.schoolRankingItem,
+                    school.isCurrentSchool && styles.currentSchoolItem,
+                  ]}
+                >
+                  <View style={styles.rankingLeft}>
+                    <Text style={[styles.rankNumber, school.isCurrentSchool && styles.currentUserText]}>
+                      #{school.rank}
+                    </Text>
+                    <View style={[
+                      styles.schoolCrest,
+                      school.isCurrentSchool && { borderColor: accentColor, borderWidth: 2 }
+                    ]}>
+                      <Text style={styles.schoolLogo}>{school.logo || '🎓'}</Text>
+                    </View>
+                    <View style={styles.schoolInfo}>
+                      <Text style={[styles.schoolName, school.isCurrentSchool && styles.currentUserText]}>
+                        {school.name}
+                      </Text>
+                      <View style={styles.schoolStats}>
+                        <Ionicons name="people" size={14} color="#666" />
+                        <Text style={styles.schoolStatText}>
+                          {school.active_students_count} active
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                  <View style={styles.rankingRight}>
+                    <Text style={[styles.studyTime, school.isCurrentSchool && styles.currentUserText]}>
+                      {Math.floor(school.monthly_study_hours || 0)}h
+                    </Text>
+                    <Text style={styles.liveUpdate}>+{Math.floor(Math.random() * 10)}m</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
+          
+          <Text style={styles.swipeHint}>Swipe left to return to timer</Text>
+        </View>
+      </GestureDetector>
+    </View>
+  );
+
   return (
     <Modal
       visible={isVisible}

@@ -57,23 +57,30 @@ export default function LeaderboardScreen() {
 
   const fetchLeaderboard = useCallback(async () => {
     try {
-      const response = await api.get(`/leaderboard/global?period=${timePeriod}&limit=50`);
-      setUsers(response.data);
-      
-      // Fetch follow status for each user
-      if (user) {
-        const currentUser = await api.get(`/users/${user.user_id}`);
-        const following = currentUser.data.following || [];
-        const statusMap: { [key: string]: boolean } = {};
-        following.forEach((userId: string) => {
-          statusMap[userId] = true;
-        });
-        setFollowStatus(statusMap);
+      if (leaderboardType === 'global') {
+        const response = await api.get(`/leaderboard/global?period=${timePeriod}&limit=50`);
+        setUsers(response.data);
+        
+        // Fetch follow status for each user
+        if (user) {
+          const currentUser = await api.get(`/users/${user.user_id}`);
+          const following = currentUser.data.following || [];
+          const statusMap: { [key: string]: boolean } = {};
+          following.forEach((userId: string) => {
+            statusMap[userId] = true;
+          });
+          setFollowStatus(statusMap);
+        }
+      } else if (leaderboardType === 'school' && user?.school_id) {
+        const response = await api.get(`/leaderboard/school/${user.school_id}`);
+        setUsers(response.data);
+        const schoolsResponse = await api.get('/schools/leaderboard');
+        setSchoolLeaderboard(schoolsResponse.data);
       }
     } catch (error) {
       console.error('Failed to fetch leaderboard:', error);
     }
-  }, [timePeriod, user]);
+  }, [leaderboardType, timePeriod, user]);
 
   useEffect(() => {
     fetchLeaderboard();

@@ -351,6 +351,8 @@ export default function StudyScreen() {
         studyMode={studyMode}
         onExit={endSession}
         onComplete={handleStudyCompletion}
+        userId={user?.user_id || ''}
+        userSchoolId={user?.school_id}
       />
 
       {/* Main Study Screen */}

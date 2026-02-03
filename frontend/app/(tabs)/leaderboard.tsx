@@ -73,6 +73,8 @@ export default function LeaderboardScreen() {
   const [schoolLeaderboard, setSchoolLeaderboard] = useState<any[]>([]);
   const [schoolsData, setSchoolsData] = useState<SchoolData[]>([]);
   const [selectedSchool, setSelectedSchool] = useState<SchoolData | null>(null);
+  const [monthlyWinner, setMonthlyWinner] = useState<any>(null);
+  const [schoolContributors, setSchoolContributors] = useState<any[]>([]);
 
   const fetchLeaderboard = useCallback(async () => {
     try {

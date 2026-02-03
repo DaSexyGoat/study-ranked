@@ -333,63 +333,87 @@ export function ImmersiveStudyMode({
   );
 
   // Render Personal Rankings View (Page 2)
-  const renderPersonalRankingsView = () => (
-    <View style={styles.pageContainer}>
+  const renderPersonalRankingsView = () => {
+    // Find the leader's study time for progress bar calculation
+    const leaderStudyTime = personalRankings.length > 0 ? 
+      Math.max(...personalRankings.map(u => u.period_study_time || u.total_study_time || 0)) : 1;
+    
+    return (
       <GestureDetector gesture={tapGesture}>
-        <View style={styles.rankingsContainer}>
-          <Text style={styles.rankingsTitle}>Personal Rankings</Text>
-          <Text style={styles.rankingsSubtitle}>Monthly Leaderboard</Text>
-          
-          {loadingRankings && personalRankings.length === 0 ? (
-            <ActivityIndicator size="large" color={accentColor} style={styles.loader} />
-          ) : (
-            <View style={styles.rankingsList}>
-              {personalRankings.map((user, index) => (
-                <View
-                  key={user.user_id}
-                  style={[
-                    styles.rankingItem,
-                    user.isCurrentUser && styles.currentUserItem,
-                  ]}
-                >
-                  <View style={styles.rankingLeft}>
-                    <Text style={[styles.rankNumber, user.isCurrentUser && styles.currentUserText]}>
-                      #{user.rank}
-                    </Text>
-                    {user.picture ? (
-                      <Image source={{ uri: user.picture }} style={styles.userAvatar} />
-                    ) : (
-                      <View style={[styles.userAvatarPlaceholder, user.isCurrentUser && { backgroundColor: accentColor }]}>
-                        <Text style={styles.avatarInitial}>{user.name?.charAt(0) || '?'}</Text>
-                      </View>
-                    )}
-                    <View style={styles.userInfo}>
-                      <Text style={[styles.userName, user.isCurrentUser && styles.currentUserText]}>
-                        {user.name}
-                      </Text>
-                      {user.is_studying && (
-                        <View style={styles.liveIndicator}>
-                          <View style={styles.liveDot} />
-                          <Text style={styles.liveText}>Studying now</Text>
+        <View style={styles.pageContainer}>
+          <View style={styles.rankingsContainer}>
+            <Text style={styles.rankingsTitle}>Daily Rankings</Text>
+            <Text style={styles.rankingsSubtitle}>Today's Leaderboard</Text>
+            
+            {loadingRankings && personalRankings.length === 0 ? (
+              <ActivityIndicator size="large" color={accentColor} style={styles.loader} />
+            ) : (
+              <View style={styles.rankingsList}>
+                {personalRankings.map((user, index) => {
+                  const studyTime = user.period_study_time || user.total_study_time || 0;
+                  const progressPercent = leaderStudyTime > 0 ? (studyTime / leaderStudyTime) * 100 : 0;
+                  
+                  return (
+                    <View
+                      key={user.user_id}
+                      style={[
+                        styles.rankingItemWithProgress,
+                        user.isCurrentUser && styles.currentUserItem,
+                      ]}
+                    >
+                      {/* Background progress bar */}
+                      <View style={[
+                        styles.progressBarBackground,
+                        { 
+                          width: `${progressPercent}%`,
+                          backgroundColor: user.isCurrentUser ? accentColor : '#333',
+                          opacity: user.isCurrentUser ? 0.3 : 0.2,
+                        }
+                      ]} />
+                      
+                      {/* Content on top of progress bar */}
+                      <View style={styles.rankingContent}>
+                        <View style={styles.rankingLeft}>
+                          <Text style={[styles.rankNumber, user.isCurrentUser && styles.currentUserText]}>
+                            #{user.rank}
+                          </Text>
+                          {user.picture ? (
+                            <Image source={{ uri: user.picture }} style={styles.userAvatar} />
+                          ) : (
+                            <View style={[styles.userAvatarPlaceholder, user.isCurrentUser && { backgroundColor: accentColor }]}>
+                              <Text style={styles.avatarInitial}>{user.name?.charAt(0) || '?'}</Text>
+                            </View>
+                          )}
+                          <View style={styles.userInfo}>
+                            <Text style={[styles.userName, user.isCurrentUser && styles.currentUserText]}>
+                              {user.name}
+                            </Text>
+                            {user.is_studying && (
+                              <View style={styles.liveIndicator}>
+                                <View style={styles.liveDot} />
+                                <Text style={styles.liveText}>Studying now</Text>
+                              </View>
+                            )}
+                          </View>
                         </View>
-                      )}
+                        <View style={styles.rankingRight}>
+                          <Text style={[styles.studyTime, user.isCurrentUser && styles.currentUserText]}>
+                            {formatHours(studyTime)}
+                          </Text>
+                        </View>
+                      </View>
                     </View>
-                  </View>
-                  <View style={styles.rankingRight}>
-                    <Text style={[styles.studyTime, user.isCurrentUser && styles.currentUserText]}>
-                      {formatHours(user.period_study_time || user.total_study_time || 0)}
-                    </Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-          )}
-          
-          <Text style={styles.swipeHint}>Swipe to see school rankings</Text>
+                  );
+                })}
+              </View>
+            )}
+            
+            <Text style={styles.swipeHint}>Swipe to see school rankings</Text>
+          </View>
         </View>
       </GestureDetector>
-    </View>
-  );
+    );
+  };
 
   // Render School Rankings View (Page 3)
   const renderSchoolRankingsView = () => (

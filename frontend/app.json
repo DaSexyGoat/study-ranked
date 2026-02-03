@@ -60,7 +60,7 @@
       "eas": {
         "projectId": "study-ranked"
       },
-      "EXPO_PUBLIC_API_URL": "https://88b57981-fd71-4c67-bfa8-9221a2f9ba40.preview.emergentagent.com"
+      "EXPO_PUBLIC_API_URL": "https://leaderboard-app-8.ngrok.io"
     }
   }
 }

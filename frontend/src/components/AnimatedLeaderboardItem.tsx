@@ -151,10 +151,16 @@ export const AnimatedLeaderboardItem: React.FC<LeaderboardItemProps> = ({
 
           {/* User Avatar */}
           <View style={styles.avatarContainer}>
-            <Image
-              source={{ uri: user.picture || 'https://via.placeholder.com/40' }}
-              style={styles.avatar}
-            />
+            {user.picture ? (
+              <Image
+                source={{ uri: user.picture }}
+                style={styles.avatar}
+              />
+            ) : (
+              <View style={[styles.avatar, { backgroundColor: '#333', justifyContent: 'center', alignItems: 'center' }]}>
+                <Ionicons name="person" size={24} color="#6366f1" />
+              </View>
+            )}
             {user.is_studying && (
               <View style={styles.studyingIndicator}>
                 <View style={styles.studyingDot} />

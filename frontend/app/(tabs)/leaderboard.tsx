@@ -481,14 +481,24 @@ export default function LeaderboardScreen() {
             <>
               {/* Monthly Winner Banner */}
               {monthlyWinner && (
-                <View style={[styles.winnerBanner, { borderColor: monthlyWinner.colors.primary }]}>
+                <View style={[
+                  styles.winnerBanner, 
+                  { 
+                    borderColor: monthlyWinner.colors.primary,
+                    backgroundColor: `${monthlyWinner.colors.primary}20`
+                  }
+                ]}>
                   <View style={styles.winnerContent}>
                     <View style={styles.winnerLeft}>
                       <Ionicons name="trophy" size={32} color="#ffd700" />
                       <View style={styles.winnerInfo}>
                         <Text style={styles.winnerTitle}>CURRENT MONTH CHAMPION</Text>
                         <View style={styles.winnerSchoolRow}>
-                          <Text style={styles.winnerLogo}>{monthlyWinner.logo}</Text>
+                          <Image 
+                            source={{ uri: monthlyWinner.logo }}
+                            style={styles.winnerLogoImage}
+                            resizeMode="contain"
+                          />
                           <Text style={styles.winnerName}>{monthlyWinner.name}</Text>
                         </View>
                       </View>

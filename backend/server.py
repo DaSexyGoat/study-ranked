@@ -393,11 +393,12 @@ async def start_study_session(
     current_user: User = Depends(require_auth)
 ):
     session_id = f"session_{uuid.uuid4().hex[:12]}"
+    start_time = datetime.now(timezone.utc)
     session = {
         "session_id": session_id,
         "user_id": current_user.user_id,
         "group_id": group_id,
-        "start_time": datetime.now(timezone.utc),
+        "start_time": start_time,
         "end_time": None,
         "duration_seconds": 0,
         "study_mode": study_mode,
@@ -406,7 +407,20 @@ async def start_study_session(
         "completed": False
     }
     await db.study_sessions.insert_one(session)
-    return session
+    
+    # Return clean document without MongoDB ObjectId
+    return {
+        "session_id": session_id,
+        "user_id": current_user.user_id,
+        "group_id": group_id,
+        "start_time": start_time,
+        "end_time": None,
+        "duration_seconds": 0,
+        "study_mode": study_mode,
+        "breaks_taken": 0,
+        "early_exits": 0,
+        "completed": False
+    }
 
 @api_router.post("/study/pause/{session_id}")
 async def pause_study_session(

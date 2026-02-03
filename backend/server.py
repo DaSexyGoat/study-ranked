@@ -158,6 +158,20 @@ class Answer(BaseModel):
 class AnswerCreate(BaseModel):
     content: str
 
+class Message(BaseModel):
+    message_id: str
+    sender_id: str
+    sender_name: str
+    receiver_id: str
+    receiver_name: str
+    content: str
+    read: bool = False
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class MessageCreate(BaseModel):
+    receiver_id: str
+    content: str
+
 class SessionData(BaseModel):
     user_id: str
     session_token: str

@@ -9,7 +9,7 @@ interface LiveIndicatorProps {
 
 export const LiveIndicator: React.FC<LiveIndicatorProps> = ({ 
   text = 'LIVE', 
-  color = '#ef4444',
+  color = '#10b981',
   size = 'medium' 
 }) => {
   const pulseAnim = useRef(new Animated.Value(1)).current;

@@ -308,12 +308,12 @@ export function ImmersiveStudyMode({
 
   // Render Timer View (Page 1)
   const renderTimerView = () => (
-    <View style={[styles.pageContainer, { 
-      borderWidth: 3, 
+    <View style={{
+      ...StyleSheet.absoluteFillObject,
+      backgroundColor: '#000',
+      borderWidth: 5,
       borderColor: '#00ff00',
-      width: SCREEN_WIDTH,
-      height: SCREEN_HEIGHT,
-    }]}>
+    }}>
       {/* DEBUG: Hard-coded 50% red fill from bottom */}
       <View 
         style={{
@@ -343,16 +343,37 @@ export function ImmersiveStudyMode({
         <Text style={{ color: '#ffffff', fontSize: 14, backgroundColor: '#000' }}>
           Screen: {SCREEN_WIDTH}x{SCREEN_HEIGHT}
         </Text>
+        <Text style={{ color: '#ffff00', fontSize: 14, backgroundColor: '#000' }}>
+          Red height: {SCREEN_HEIGHT * 0.5}
+        </Text>
       </View>
 
       {/* Main content - centered */}
       <GestureDetector gesture={tapGesture}>
-        <View style={[styles.timerContentContainer, { backgroundColor: 'rgba(0,255,0,0.1)' }]}>
+        <View style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          justifyContent: 'center',
+          alignItems: 'center',
+          backgroundColor: 'rgba(0,255,0,0.2)',
+          zIndex: 3,
+        }}>
           {/* Timer with glow */}
           <View style={styles.timerWrapper}>
             <Animated.Text style={[styles.timer, timerGlowStyle, { color: '#fff' }]}>
               {formatTime(elapsedTime)}
             </Animated.Text>
+            
+            {/* Subtle hint */}
+            <Text style={styles.hintText}>Tap to pause • Swipe for rankings</Text>
+          </View>
+        </View>
+      </GestureDetector>
+    </View>
+  );
             
             {/* Subtle hint */}
             <Text style={styles.hintText}>Tap to pause • Swipe for rankings</Text>

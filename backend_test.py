@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 # Backend URL from frontend .env
-BACKEND_URL = "https://animatedd.preview.emergentagent.com/api"
+BACKEND_URL = "https://focus-mode-17.preview.emergentagent.com/api"
 
 class StudyRankedTester:
     def __init__(self):

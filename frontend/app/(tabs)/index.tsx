@@ -32,13 +32,14 @@ interface StudySession {
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
-// Progress Border Component
+// Progress Border Component with Glow Effect
 function ProgressBorder({ progress, color }: { progress: number; color: string }) {
-  const borderThickness = 8;
+  const borderThickness = 16; // Increased from 8 to 16
+  const glowThickness = 8; // Additional glow layer
   const perimeter = 2 * (SCREEN_WIDTH + SCREEN_HEIGHT);
   const progressLength = perimeter * progress;
 
-  const renderBorder = () => {
+  const renderBorder = (thickness: number, opacity: number = 1) => {
     const segments: React.ReactNode[] = [];
     let remainingLength = progressLength;
 
@@ -47,12 +48,13 @@ function ProgressBorder({ progress, color }: { progress: number; color: string }
       const topLength = Math.min(remainingLength, SCREEN_WIDTH);
       segments.push(
         <Rect
-          key="top"
+          key={`top-${thickness}`}
           x={0}
           y={0}
           width={topLength}
-          height={borderThickness}
+          height={thickness}
           fill={color}
+          opacity={opacity}
         />
       );
       remainingLength -= topLength;
@@ -63,12 +65,13 @@ function ProgressBorder({ progress, color }: { progress: number; color: string }
       const rightLength = Math.min(remainingLength, SCREEN_HEIGHT);
       segments.push(
         <Rect
-          key="right"
-          x={SCREEN_WIDTH - borderThickness}
+          key={`right-${thickness}`}
+          x={SCREEN_WIDTH - thickness}
           y={0}
-          width={borderThickness}
+          width={thickness}
           height={rightLength}
           fill={color}
+          opacity={opacity}
         />
       );
       remainingLength -= rightLength;
@@ -79,12 +82,13 @@ function ProgressBorder({ progress, color }: { progress: number; color: string }
       const bottomLength = Math.min(remainingLength, SCREEN_WIDTH);
       segments.push(
         <Rect
-          key="bottom"
+          key={`bottom-${thickness}`}
           x={SCREEN_WIDTH - bottomLength}
-          y={SCREEN_HEIGHT - borderThickness}
+          y={SCREEN_HEIGHT - thickness}
           width={bottomLength}
-          height={borderThickness}
+          height={thickness}
           fill={color}
+          opacity={opacity}
         />
       );
       remainingLength -= bottomLength;
@@ -95,12 +99,13 @@ function ProgressBorder({ progress, color }: { progress: number; color: string }
       const leftLength = Math.min(remainingLength, SCREEN_HEIGHT);
       segments.push(
         <Rect
-          key="left"
+          key={`left-${thickness}`}
           x={0}
           y={SCREEN_HEIGHT - leftLength}
-          width={borderThickness}
+          width={thickness}
           height={leftLength}
           fill={color}
+          opacity={opacity}
         />
       );
     }
@@ -115,7 +120,11 @@ function ProgressBorder({ progress, color }: { progress: number; color: string }
       height={SCREEN_HEIGHT}
       pointerEvents="none"
     >
-      {renderBorder()}
+      {/* Outer glow layers for soft effect */}
+      {renderBorder(borderThickness + glowThickness * 2, 0.15)}
+      {renderBorder(borderThickness + glowThickness, 0.3)}
+      {/* Main border */}
+      {renderBorder(borderThickness, 1)}
     </Svg>
   );
 }

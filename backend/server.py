@@ -65,6 +65,8 @@ class UserUpdate(BaseModel):
     school_name: Optional[str] = None
     current_music: Optional[str] = None
     current_subject: Optional[str] = None
+    country: Optional[str] = None
+    music_listening: Optional[bool] = None
 
 class School(BaseModel):
     school_id: str

@@ -29,25 +29,47 @@ class StudyRankedTester:
         user_id = f"user_test_{timestamp}"
         session_token = f"test_session_{timestamp}"
         
-        # Create user first
-        user_cmd = f'mongosh --eval "use(\'test_database\'); db.users.insertOne({{user_id: \'{user_id}\', email: \'testuser{timestamp}@studyranked.com\', name: \'Test User {timestamp}\', picture: \'https://example.com/avatar.jpg\', avatar_config: null, school_id: null, school_name: null, total_study_time: 0, current_streak: 0, longest_streak: 0, rank_points: 0, current_music: null, current_subject: null, milestones_achieved: [], created_at: new Date()}}); print(\'User created\');" --quiet'
-        
-        # Create session separately
-        session_cmd = f'mongosh --eval "use(\'test_database\'); db.user_sessions.insertOne({{user_id: \'{user_id}\', session_token: \'{session_token}\', expires_at: new Date(Date.now() + 7*24*60*60*1000), created_at: new Date()}}); print(\'Session created\');" --quiet'
+        # Single MongoDB command to create both user and session
+        mongo_cmd = f"""
+mongosh --eval "
+use('test_database');
+db.users.insertOne({{
+  user_id: '{user_id}',
+  email: 'testuser{timestamp}@studyranked.com',
+  name: 'Test User {timestamp}',
+  picture: 'https://example.com/avatar.jpg',
+  avatar_config: null,
+  school_id: null,
+  school_name: null,
+  total_study_time: 0,
+  current_streak: 0,
+  longest_streak: 0,
+  rank_points: 0,
+  current_music: null,
+  current_subject: null,
+  milestones_achieved: [],
+  created_at: new Date()
+}});
+db.user_sessions.insertOne({{
+  user_id: '{user_id}',
+  session_token: '{session_token}',
+  expires_at: new Date(Date.now() + 7*24*60*60*1000),
+  created_at: new Date()
+}});
+print('Test user and session created successfully');
+" --quiet
+"""
         
         try:
-            # Create user first
-            user_result = subprocess.run(user_cmd, shell=True, capture_output=True, text=True)
-            session_result = subprocess.run(session_cmd, shell=True, capture_output=True, text=True)
-            
-            if user_result.returncode == 0 and session_result.returncode == 0:
+            result = subprocess.run(mongo_cmd, shell=True, capture_output=True, text=True)
+            if result.returncode == 0:
                 self.user_id = user_id
                 self.session_token = session_token
                 print(f"✅ Test user created: {user_id}")
                 print(f"✅ Session token: {session_token}")
                 return True
             else:
-                print(f"❌ Failed to create test user: {user_result.stderr} {session_result.stderr}")
+                print(f"❌ Failed to create test user: {result.stderr}")
                 return False
         except Exception as e:
             print(f"❌ Error creating test user: {e}")

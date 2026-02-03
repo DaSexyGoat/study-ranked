@@ -912,7 +912,6 @@ const styles = StyleSheet.create({
   winnerBanner: {
     marginHorizontal: 16,
     marginVertical: 16,
-    backgroundColor: '#1a1a1a',
     borderRadius: 16,
     borderWidth: 2,
     overflow: 'hidden',

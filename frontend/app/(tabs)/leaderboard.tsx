@@ -22,7 +22,6 @@ import { getCountryFlag } from '../../src/utils/countryFlags';
 import { Equalizer } from '../../src/components/Equalizer';
 import { SchoolBarChart } from '../../src/components/SchoolBarChart';
 import { LiveIndicator } from '../../src/components/LiveIndicator';
-import { SchoolContributorsList } from '../../src/components/SchoolContributorsList';
 
 type LeaderboardType = 'global' | 'school';
 type TimePeriod = 'day' | 'week' | 'month';

@@ -325,22 +325,22 @@ export default function StudyScreen() {
         <StatusBar hidden />
         <ProgressBorder progress={getProgress()} color={getBorderColor()} />
         
-        <SafeAreaView style={styles.fullscreenContent}>
+        <View style={styles.fullscreenContent}>
           {/* Header with minimize button */}
           <View style={styles.fullscreenHeader}>
             <TouchableOpacity
               style={styles.minimizeButton}
               onPress={() => setShowFullscreen(false)}
             >
-              <Ionicons name="chevron-down" size={28} color={colors.text} />
+              <Ionicons name="chevron-down" size={24} color="#666" />
             </TouchableOpacity>
-            <Text style={[styles.fullscreenMode, { color: colors.text }]}>
+            <Text style={[styles.fullscreenMode, { color: '#666' }]}>
               {studyMode === 'free' ? 'Free Study' : studyMode === 'pomodoro' ? 'Pomodoro' : 'Lock In Mode'}
             </Text>
-            <View style={{ width: 28 }} />
+            <View style={{ width: 24 }} />
           </View>
 
-          {/* Main Timer */}
+          {/* Main Timer - Very Prominent */}
           <View style={styles.fullscreenTimerWrapper}>
             {isOnBreak && (
               <View style={styles.fullscreenBreakBadge}>
@@ -376,28 +376,27 @@ export default function StudyScreen() {
             <View style={styles.fullscreenInfo}>
               {currentSubject && (
                 <View style={styles.fullscreenInfoRow}>
-                  <Ionicons name="book" size={20} color="#9ca3af" />
+                  <Ionicons name="book" size={18} color="#666" />
                   <Text style={styles.fullscreenInfoText}>{currentSubject}</Text>
                 </View>
               )}
               {currentMusic && (
                 <View style={styles.fullscreenInfoRow}>
-                  <Ionicons name="musical-notes" size={20} color="#9ca3af" />
+                  <Ionicons name="musical-notes" size={18} color="#666" />
                   <Text style={styles.fullscreenInfoText}>{currentMusic}</Text>
                 </View>
               )}
             </View>
           </View>
 
-          {/* End Session Button */}
+          {/* End Session Button - Less Prominent */}
           <TouchableOpacity
-            style={[styles.fullscreenEndButton, { backgroundColor: '#ef4444' }]}
+            style={styles.fullscreenEndButton}
             onPress={endSession}
           >
-            <Ionicons name="stop-circle" size={28} color="#fff" />
             <Text style={styles.fullscreenEndText}>End Session</Text>
           </TouchableOpacity>
-        </SafeAreaView>
+        </View>
       </View>
     );
   }

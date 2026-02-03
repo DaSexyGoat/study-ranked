@@ -28,9 +28,107 @@ interface SchoolData {
 interface SchoolBarChartProps {
   schools: SchoolData[];
   onSchoolPress: (school: SchoolData) => void;
+  updatedSchoolIds?: string[]; // IDs of schools that just got updated
 }
 
-export const SchoolBarChart: React.FC<SchoolBarChartProps> = ({ schools, onSchoolPress }) => {
+// Animated Bar Component
+const AnimatedBar: React.FC<{
+  school: SchoolData;
+  barHeight: number;
+  isTopThree: boolean;
+  index: number;
+  onPress: () => void;
+  isUpdated: boolean;
+}> = ({ school, barHeight, isTopThree, index, onPress, isUpdated }) => {
+  const heightAnim = useSharedValue(0);
+  const glowOpacity = useSharedValue(0);
+  const [hasAnimated, setHasAnimated] = useState(false);
+
+  useEffect(() => {
+    // Initial grow animation
+    if (!hasAnimated) {
+      heightAnim.value = withDelay(
+        index * 80, // Stagger each bar
+        withTiming(barHeight, {
+          duration: 800,
+          easing: Easing.bezier(0.25, 0.1, 0.25, 1.0), // Videogame feel
+        })
+      );
+      setHasAnimated(true);
+    } else {
+      // Smooth update animation
+      heightAnim.value = withTiming(barHeight, {
+        duration: 600,
+        easing: Easing.out(Easing.cubic),
+      });
+    }
+  }, [barHeight]);
+
+  useEffect(() => {
+    // Glow pulse when bar is updated
+    if (isUpdated && hasAnimated) {
+      glowOpacity.value = withSequence(
+        withTiming(1, { duration: 300 }),
+        withTiming(0.3, { duration: 600 }),
+        withTiming(0, { duration: 300 })
+      );
+    }
+  }, [isUpdated]);
+
+  const barAnimatedStyle = useAnimatedStyle(() => ({
+    height: heightAnim.value,
+  }));
+
+  const glowAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: glowOpacity.value,
+  }));
+
+  return (
+    <Animated.View 
+      entering={FadeInUp.delay(index * 80).duration(400)}
+    >
+      <View 
+        style={[
+          styles.bar,
+          barAnimatedStyle,
+          { backgroundColor: school.colors.primary }
+        ]}
+      >
+        {/* Glow overlay for updated bars */}
+        {isUpdated && (
+          <Animated.View
+            style={[
+              StyleSheet.absoluteFill,
+              styles.glowOverlay,
+              glowAnimatedStyle,
+              { backgroundColor: school.colors.primary },
+            ]}
+          />
+        )}
+
+        {/* Ranking Badge */}
+        {isTopThree && (
+          <View style={[styles.rankBadge, { backgroundColor: getRankBadgeColor(index) }]}>
+            <Text style={styles.rankBadgeText}>#{index + 1}</Text>
+          </View>
+        )}
+        
+        {/* Study Hours */}
+        <View style={styles.barContent}>
+          <Text style={[styles.barHours, isTopThree && styles.topBarHours]}>
+            {formatHours(school.monthly_study_hours)}
+          </Text>
+        </View>
+      </View>
+    </Animated.View>
+  );
+};
+
+export const SchoolBarChart: React.FC<SchoolBarChartProps> = ({ 
+  schools, 
+  onSchoolPress,
+  updatedSchoolIds = [] 
+}) => {
   if (schools.length === 0) {
     return (
       <View style={styles.emptyState}>
@@ -58,6 +156,7 @@ export const SchoolBarChart: React.FC<SchoolBarChartProps> = ({ schools, onSchoo
     const heightPercentage = (school.monthly_study_hours / maxHours) * 100;
     const barHeight = isTopThree ? Math.max(heightPercentage * 2.5, 30) : Math.max(heightPercentage * 2, 25);
     const maxBarHeight = 250; // Fixed maximum height for container
+    const isUpdated = updatedSchoolIds.includes(school.school_id);
     
     return (
       <TouchableOpacity 

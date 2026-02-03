@@ -108,10 +108,7 @@ class StudyRankedTester:
         self.test_results["auth_me"] = {"success": success, "details": result}
         print(f"  GET /auth/me: {'✅' if success else '❌'}")
         
-        # Test logout
-        success, result = self.test_endpoint("POST", "/auth/logout")
-        self.test_results["auth_logout"] = {"success": success, "details": result}
-        print(f"  POST /auth/logout: {'✅' if success else '❌'}")
+        # Skip logout test until the end to preserve session
     
     def test_user_endpoints(self):
         """Test user management endpoints"""

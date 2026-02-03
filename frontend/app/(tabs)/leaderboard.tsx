@@ -174,95 +174,91 @@ export default function LeaderboardScreen() {
     const maxStudyTime = users[0]?.period_study_time || 1;
     const progress = getProgressPercentage(item.period_study_time || 0, maxStudyTime);
     const isCurrentUser = item.user_id === user?.user_id;
+    const displayTime = item.is_studying 
+      ? getLiveTimer(item.current_session_start) 
+      : formatTime(item.period_study_time || 0);
     
     return (
       <View style={[styles.userCard, isCurrentUser && styles.currentUserCard]}>
-        {/* Rank Badge */}
-        <View style={[styles.rankBadge, { backgroundColor: getRankColor(index) }]}>
-          <Text style={styles.rankText}>{index + 1}</Text>
-        </View>
+        {/* Progress Bar Background - fills entire card */}
+        <View style={[styles.progressBarFill, { 
+          width: `${progress}%`,
+          backgroundColor: colors.primary,
+          opacity: 0.15,
+        }]} />
         
-        {/* Avatar & Country Flag */}
-        <View style={styles.avatarContainer}>
-          {item.picture ? (
-            <Image source={{ uri: item.picture }} style={styles.avatarImage} />
-          ) : (
-            <View style={styles.avatarPlaceholder}>
-              <Ionicons name="person" size={24} color="#6366f1" />
-            </View>
-          )}
-          <Text style={styles.countryFlag}>{getCountryFlag(item.country)}</Text>
-        </View>
-        
-        {/* User Info */}
-        <View style={styles.userInfo}>
-          <View style={styles.nameRow}>
-            <Text style={styles.userName} numberOfLines={1}>{item.name}</Text>
-            {/* Study Status Indicator */}
-            <View style={[styles.statusDot, { 
-              backgroundColor: item.is_studying ? '#10b981' : '#9ca3af' 
-            }]} />
+        {/* Content Layer */}
+        <View style={styles.contentLayer}>
+          {/* Rank Badge */}
+          <View style={[styles.rankBadge, { backgroundColor: getRankColor(index) }]}>
+            <Text style={styles.rankText}>{index + 1}</Text>
           </View>
           
-          {/* Live Timer or Music Indicator */}
-          <View style={styles.userMeta}>
-            {item.is_studying && (
-              <View style={styles.metaItem}>
-                <Ionicons name="time-outline" size={12} color="#3b82f6" />
-                <Text style={styles.metaText}>{getLiveTimer(item.current_session_start)}</Text>
+          {/* Avatar & Country Flag */}
+          <View style={styles.avatarContainer}>
+            {item.picture ? (
+              <Image source={{ uri: item.picture }} style={styles.avatarImage} />
+            ) : (
+              <View style={styles.avatarPlaceholder}>
+                <Ionicons name="person" size={24} color="#6366f1" />
               </View>
             )}
-            {item.music_listening && (
-              <View style={styles.metaItem}>
-                <Equalizer size={12} color="#3b82f6" barCount={3} />
-              </View>
+            <Text style={styles.countryFlag}>{getCountryFlag(item.country)}</Text>
+          </View>
+          
+          {/* User Info */}
+          <View style={styles.userInfo}>
+            <View style={styles.nameRow}>
+              <Text style={styles.userName} numberOfLines={1}>{item.name}</Text>
+              {/* Study Status Indicator */}
+              <View style={[styles.statusDot, { 
+                backgroundColor: item.is_studying ? '#10b981' : '#9ca3af' 
+              }]} />
+              {/* Music Indicator */}
+              {item.music_listening && (
+                <View style={styles.musicIndicator}>
+                  <Equalizer size={12} color={colors.primary} barCount={3} />
+                </View>
+              )}
+            </View>
+            {item.school_name && (
+              <Text style={styles.schoolText} numberOfLines={1}>{item.school_name}</Text>
             )}
           </View>
           
-          {/* Progress Bar */}
-          <View style={styles.progressBarContainer}>
-            <View style={styles.progressBarBg}>
-              <View 
-                style={[
-                  styles.progressBarFill, 
-                  { 
-                    width: `${progress}%`,
-                    backgroundColor: colors.primary 
-                  }
-                ]} 
-              />
-            </View>
-            <Text style={styles.progressText}>
-              {formatTime(item.period_study_time || 0)}
+          {/* Time Display */}
+          <View style={styles.timeContainer}>
+            <Text style={[styles.timeText, { color: colors.primary }]}>
+              {displayTime}
             </Text>
           </View>
+          
+          {/* Action Buttons */}
+          {!isCurrentUser && (
+            <View style={styles.actions}>
+              <TouchableOpacity
+                style={[
+                  styles.actionButton,
+                  followStatus[item.user_id] && styles.actionButtonFollowing
+                ]}
+                onPress={() => handleFollow(item)}
+              >
+                <Ionicons 
+                  name={followStatus[item.user_id] ? "checkmark" : "person-add"} 
+                  size={16} 
+                  color={followStatus[item.user_id] ? "#10b981" : "#6366f1"} 
+                />
+              </TouchableOpacity>
+              
+              <TouchableOpacity
+                style={styles.actionButton}
+                onPress={() => handleMessage(item)}
+              >
+                <Ionicons name="mail-outline" size={16} color="#6366f1" />
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
-        
-        {/* Action Buttons */}
-        {!isCurrentUser && (
-          <View style={styles.actions}>
-            <TouchableOpacity
-              style={[
-                styles.actionButton,
-                followStatus[item.user_id] && styles.actionButtonFollowing
-              ]}
-              onPress={() => handleFollow(item)}
-            >
-              <Ionicons 
-                name={followStatus[item.user_id] ? "checkmark" : "person-add"} 
-                size={16} 
-                color={followStatus[item.user_id] ? "#10b981" : "#6366f1"} 
-              />
-            </TouchableOpacity>
-            
-            <TouchableOpacity
-              style={styles.actionButton}
-              onPress={() => handleMessage(item)}
-            >
-              <Ionicons name="mail-outline" size={16} color="#6366f1" />
-            </TouchableOpacity>
-          </View>
-        )}
       </View>
     );
   };

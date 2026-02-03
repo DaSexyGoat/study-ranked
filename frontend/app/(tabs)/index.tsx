@@ -304,7 +304,6 @@ export default function StudyScreen() {
       setCurrentSession(null);
       setElapsedTime(0);
       setIsOnBreak(false);
-      setShowImmersive(false); // Exit immersive mode
       
       if (response.data.new_milestones?.length > 0) {
         Alert.alert(

@@ -1,82 +1,90 @@
 <analysis>
 
 **original_problem_statement:**
-The user wants to build a mobile app called Study Ranked.
+The user wants to build a mobile app called Study Ranked. The initial request was to improve the timer system, which was completed in a previous session.
 
-**PRODUCT REQUIREMENTS:**
--   **Core Functionality:** Track study time based on the app being in the foreground. Leaving the app pauses the timer.
--   **Leaderboard:** A live leaderboard showing user rankings. There should be personal, school-level, and global leaderboards.
--   **School Competition:** Schools compete based on total study hours. The winning school's colors become the app theme for the next month.
--   **Social Features:**
-    -   **Notes Sharing:** Users can share notes, and thumbs up on notes boost the creator's rank.
-    -   **Q&A:** Users can ask questions, and thumbs up on a good answer boosts the answerer's rank.
-    -   **Music Display:** Display the music a user is listening to (manual entry, as Spotify API is on hold).
-    -   **Avatars:** Users can create custom avatars from pre-designed components or by uploading an image.
-    -   **Public Subject:** Users can publicly display the subject they are studying.
--   **Groups:** Users can form groups with friends to compete on study time and have remote study sessions.
--   **Study Modes:**
-    -   **Pomodoro:** Configurable by a group leader (e.g., 45 mins study, 15 mins break).
-    -   **Lock-In Mode:** A set timer for a continuous study session with no breaks.
--   **Punishment/Monetization:** If a user leaves the app during a non-break period in a timed session, they are shown an ad upon return. An AdMob key has been provided: .
--   **Rewards:** Users should receive rewards for hitting study milestones.
--   **Authentication:** Google Social Login.
+The current session's request is to significantly enhance the Ranks page (leaderboard) with the following features:
+- **Global Tab:**
+    - Filter rankings by Day, Week, and Month.
+    - Reset timers for these periods (Daily at midnight EST, Weekly on Monday, Monthly on the 1st).
+- **User Display in Rankings:**
+    - Country flag.
+    - A live timer for their current study session.
+    - A status indicator for whether they are studying.
+    - An animated equalizer icon if music is detected.
+    - A relative progress bar (the leader is 100%, others are a percentage of the leader's time).
+    - A Follow Request button.
+    - A Message button.
+- **UI/UX Feedback:**
+    - The user iterated on the design, finally requesting a dark theme ( background) similar to a previous version.
+    - The user list items should have a dark grey background, with the relative progress bar filling this background with an accent color.
+    - The header must match the dark theme.
+    - The School tab, which was present in an older version, must be re-instated.
 
 **User's preferred language**: English
 
 **what currently exists?**
-A full-stack application foundation has been built using an Expo frontend and a FastAPI backend.
--   **Backend:** A FastAPI server () is set up with Pydantic models for , , , , , , and . It includes API endpoints for authentication (Google OAuth stubs), user data, and fetching milestones.
--   **Frontend:** An Expo application is structured with  for file-based navigation.
-    -   An authentication flow is established with a login screen () and an  provider.
-    -   A tab-based navigation layout () has been created with placeholder screens for Home, Leaderboard, Notes, Q&A, Groups, and Profile.
--   **Dependencies:** All necessary libraries for UI (Tamagui), state management (Zustand), navigation, and backend communication have been installed.
+A full-stack Expo/FastAPI application. The agent has just completed a massive implementation of an enhanced leaderboard feature. This involved a complete overhaul of the frontend screen () and substantial additions to the backend ().
+
+The new leaderboard features a dark theme, segmented controls for Global and School tabs, and time-based filters (Day, Week, Month) for the global rankings. The UI is designed to update in real-time using WebSockets. Backend logic for user status (), time aggregation, and new social features (following, messaging) has been created.
 
 **Last working item**:
--   Last item agent was working: The agent completed the initial scaffolding of the entire application (frontend and backend), restarted the services, and performed initial testing on the backend.
--   Status: USER VERIFICATION PENDING
--   Agent Testing Done: Y (Backend only)
--   Which testing method agent to use? The  agent has already been used and passed. The next step is to ask the user for permission to use the .
--   User Testing Done: N
+    - Last item agent was working: Finalizing the UI for the newly-created enhanced leaderboard based on specific user feedback. This included implementing a dark theme, re-adding the School tab, and adjusting the styling of the header and user list items to match the user's aesthetic requirements.
+    - Status: USER VERIFICATION PENDING
+    - Agent Testing Done: N
+    - Which testing method agent to use? both. The backend has numerous new endpoints, a new database collection (), and WebSocket logic. The frontend has a completely new UI with real-time updates. A full end-to-end test is critical. Start with  to validate all new APIs and data aggregation, then ask the user for permission to test the frontend with .
+    - User Testing Done: N
 
 **All Pending/In progress Issue list**:
-There are no active bugs or issues. The project is at the stage where features need to be implemented on top of the existing boilerplate structure.
+  - Issue 1:  **Potential Bugs in Untested Leaderboard Feature (P0)**
+    - **Description**: The entire enhanced leaderboard feature, including backend logic (time aggregation, WebSockets, new APIs) and frontend rendering (real-time updates, UI components), was implemented but never tested. There is a high probability of bugs in the data flow, API calls, or UI rendering.
+    - **Status**: NOT STARTED (Verification is pending)
+    - **Next debug checklist**:
+        1.  Use  to test all new endpoints: , , , and the updated , .
+        2.  Manually (or via a test script) create multiple users.
+        3.  Start and end study sessions for these users to generate data in the  collection.
+        4.  Verify that the  status and leaderboard data are correctly broadcast and received via WebSockets on the frontend.
+        5.  Check that the Day/Week/Month filters on the frontend correctly query the backend and display the right data.
+        6.  Confirm the relative progress bar calculation is correct.
+    - **Why fix this issue and what will be achieved with the fix?** To ensure the primary feature developed in this session is functional and meets the user's requirements.
+    - **Should Test frontend/backend/both after fix?** Both.
 
 **In progress Task List**:
-None. The initial build phase is complete.
+  - Task 1: **Verify and Finalize Enhanced Leaderboard Feature (P0)**
+     - **Where to resume:** Awaiting user feedback on the final UI design. The immediate next step for the agent is to perform comprehensive testing of the entire feature, as it is currently unverified.
+     - **What will be achieved with this?** A fully functional, user-approved, real-time leaderboard, which is a core social feature of the app.
+     - **Status:** USER VERIFICATION PENDING
+     - **Should Test frontend/backend/both after fix?** Both.
+     - **Blocked on something:** Awaiting user feedback on the latest UI mockups/changes.
 
 **Upcoming and Future Tasks**
--   **P0: Implement Core Study Timer & Ad Punishment**
-    -   **File:** 
-    -   **Details:** Implement logic to track when the app is in the foreground vs. background using React Native's . Start/stop a timer accordingly. If the user returns to the app prematurely during a Lock-In or Pomodoro session, trigger the ad display.
--   **P0: Integrate AdMob**
-    -   **File:** Create a new component for ads, to be used in .
-    -   **Details:** Use the provided AdMob key () to integrate . Display an interstitial ad as the punishment.
--   **P1: Implement Leaderboard**
-    -   **File:** , 
-    -   **Details:** Create a backend endpoint to fetch and rank users based on study time. On the frontend, fetch this data and display it in a list. Add filters for school and global rankings.
--   **P1: Implement Notes & Q&A Features**
-    -   **Files:** , , 
-    -   **Details:** Build the UI for creating, viewing, and upvoting notes and questions/answers. Implement the corresponding backend CRUD endpoints.
--   **P2: Implement Groups Functionality**
-    -   **Files:** , 
-    -   **Details:** Allow users to create/join groups. Implement backend logic for group management and group-specific leaderboards.
--   **P2: Implement Profile & Avatar System**
-    -   **Files:** , 
-    -   **Details:** Build the profile screen where users can see their stats, set their study subject, and customize their avatar (using pre-designed assets or image upload).
--   **P2: Implement School Competition System**
-    -   **File:** 
-    -   **Details:** Develop backend logic to tally study hours by school on a monthly basis. Create an endpoint to determine the winning school. The frontend will need to fetch this and dynamically adjust its theme.
+- **P0: Implement Core Study Timer & Ad Punishment:** While the UI exists, the logic for tracking app state (foreground/background) and showing an AdMob ad on premature exit is not yet implemented.
+- **P0: Integrate AdMob:** Use the provided AdMob key to display ads.
+- **P1: Implement Full Messaging UI:** Backend routes exist, but there is no UI to view conversations.
+- **P1: Implement Full Follower/Following UI:** Backend routes exist, but there's no UI to view follower lists.
+- **P1: Implement Notes & Q&A Features:** As per the original PRD.
+- **P2: Implement Groups Functionality:** As per the original PRD.
+- **P2: Implement Profile & Avatar System:** As per the original PRD.
 
 **Completed work in this session**
--   Project dependencies installed via yarn install v1.22.22
-[1/4] Resolving packages...
-success Already up-to-date.
-Done in 0.44s..
--   Full-stack application structure created with .
--   Backend FastAPI server with Pydantic models and initial API endpoints (, , auth stubs) was implemented.
--   Frontend Expo app with , tab navigation, context providers, and placeholder screens was created.
--   Backend services were successfully tested using  and the  agent, confirming all endpoints are responsive.
--   Frontend login page was successfully rendered, confirmed via screenshot.
+- **Backend Enhancements ():**
+    - Integrated WebSockets () for real-time user status and leaderboard updates.
+    - Added new User model fields: , , .
+    - Created a new  collection in MongoDB to efficiently query leaderboards by day, week, and month.
+    - Implemented new API endpoints for  and .
+    - Updated  and  endpoints to update user status, aggregate study times, and emit WebSocket events.
+    - Added  for EST timezone handling.
+- **Frontend Enhancements ():**
+    - Completely rewrote the leaderboard screen with a dark theme and user-requested layout.
+    - Implemented Global and School tabs.
+    - Added Day, Week, and Month filter buttons for the Global tab.
+    - Integrated  to receive and display real-time updates.
+    - Created new components/hooks:
+        -  hook using  to detect if audio is playing.
+        -  component to display an animated icon for music.
+        -  utility to convert country codes to flag emojis.
+    - Leaderboard items now display rank, flag, name, study status, music icon, relative progress bar, and follow/message buttons.
+    - Integrated  hook into the home screen ().
 
 **Earlier issues found/mentioned but not fixed**
 None.
@@ -88,92 +96,107 @@ None.
 
 
 **Key Technical Concepts**
--   **Frontend:** React Native, Expo, Expo Router, TypeScript, Tamagui (for UI), Zustand (for state management).
--   **Backend:** Python, FastAPI, Pydantic.
--   **Database:** MongoDB.
--   **Real-time (Planned):** Socket.io.
--   **Architecture:** Monorepo with distinct  and  directories.
+- **Real-time Communication:** WebSockets using  (backend) and  (frontend).
+- **Backend:** FastAPI, MongoDB, Pydantic,  for timezones.
+- **Data Aggregation:** A separate  collection in MongoDB is used to pre-calculate and store daily, weekly, and monthly study totals for efficient leaderboard queries.
+- **Frontend:** React Native, Expo, TypeScript, Expo Router.
+- **Device Features:**  for detecting audio playback ().
+- **UI:** Custom components, , and dynamic styling for dark mode and progress bars.
 
 **key DB schema**
-Defined via Pydantic models in :
--   : { uid=0(root) gid=0(root) groups=0(root), , , , , ,  }
--   : { uid=0(root) gid=0(root) groups=0(root), , , , ,  }
--   : { uid=0(root) gid=0(root) groups=0(root), , , , ,  }
--   : { uid=0(root) gid=0(root) groups=0(root), , , , ,  }
--   : { uid=0(root) gid=0(root) groups=0(root), , ,  }
--   : { uid=0(root) gid=0(root) groups=0(root), , ,  }
--   : { , , , , ,  }
+- **users**:
+  - : boolean
+  - : boolean
+  - : string (Optional)
+- **study_periods** (New Collection):
+  - : string
+  - : string (daily, weekly, monthly)
+  - : datetime
+  - : integer
+- **follows** (New Collection):
+  - : string
+  - : string
+- **messages** (New Collection):
+  - : string
+  - : string
+  - : string
+  - : datetime
 
 **changes in tech stack**
-None.
+-  added to the backend for timezone management.
+-  added to the frontend for audio detection.
 
 **All files of reference**
-**Created in this session:**
--   : The core FastAPI backend logic.
--   : Root layout for the Expo app, wrapping it in providers.
--   : Initial loading/routing screen.
--   : The user login screen.
--   : Defines the tab navigation structure.
--   : Placeholder for the main study timer screen.
--   : Placeholder for the leaderboard.
--   : Placeholder for the notes feature.
--   : Placeholder for the Q&A feature.
--   : Placeholder for the groups feature.
--   : Placeholder for the user profile.
--   : Manages authentication state globally.
--   : Configures Axios for communicating with the backend.
-
-**Updated in this session:**
--   : Added numerous dependencies.
--   : Updated with backend test results.
+- : Heavily modified with new models, endpoints, WebSocket logic, and data aggregation.
+- : Completely rewritten to implement the new feature set and UI.
+- : Modified to integrate the music detection hook.
+- : New component for the animated music icon.
+- : New hook for audio detection.
+- : New service to manage the WebSocket connection.
+- : New utility for displaying country flags.
+- : New documentation file.
 
 **Areas that need refactoring**:
-None identified yet. The created files are placeholders and need implementation, not refactoring.
+- The  file is now extremely large and complex. It manages state for tabs, filters, fetches data, handles WebSocket events, and contains rendering logic for two different lists. This component should be broken down:
+  - Create separate components for the  and  tabs.
+  - Extract the  logic into its own component ().
+  - Consider moving WebSocket logic and leaderboard state into a shared context or a state management library like Zustand to decouple it from the view.
 
 **key api endpoints**
-Defined in :
--   : Fetches current user data (stubbed).
--   : Handles Google login (stubbed).
--   : Logs out the user (stubbed).
--   : Returns a hardcoded list of study milestones.
--   (Many more CRUD endpoints for notes, questions, groups, etc., are implied by the models but not yet implemented).
+- **New Endpoints:**
+  - : Follow or unfollow a user.
+  - : Get a user's followers.
+  - : Get users a user is following.
+  - : Send a message to a user.
+  - : Get conversation with a user.
+- **Modified Endpoints:**
+  - : Now accepts a  query parameter (, , ).
+  - : Now updates  status and emits a WebSocket event.
+  - : Now updates , aggregates time into , and emits WebSocket events.
 
 **Critical Info for New Agent**
--   The user has provided an AdMob key: . This should be used to implement the punishment ad feature.
--   Spotify integration is on hold due to the user's inability to get an API key. A manual entry field for music is the current plan.
--   The backend has been successfully tested. You can trust the existing endpoints (, ) to work.
--   The frontend has a complete navigation and screen structure. Your task is to implement the features within these existing placeholder screens.
--   Always ask the user for permission before running the .
+- **The entire leaderboard feature is UNTESTED.** The previous agent only implemented the code and adjusted the UI based on visual feedback. Your first priority must be to conduct thorough end-to-end testing.
+- **Testing Plan:**
+    1.  Start with backend testing () to validate all new and modified API endpoints.
+    2.  Manually (or via script) create several users and have them start/end study sessions to populate the  collection.
+    3.  Verify the WebSocket events (, ) are being sent correctly.
+    4.  Ask the user for permission to run the frontend testing agent to verify that the UI correctly receives WebSocket data, updates in real-time, and that all buttons and filters work.
+- The user is very specific about the UI. The current dark theme and layout in  is the result of multiple iterations. Do not change it without explicit instructions.
 
 **documents created in this job**
--  was updated.
+- 
+- 
+- 
+- 
+- 
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User (Msg 8):** Provides AdMob key.
-2.  **Agent (Msg 7):** Summarizes the final feature set and asks about AdMob integration (mock vs. real).
-3.  **User (Msg 6):** Cancels Spotify integration due to key issues. Adds two major features: school-based leaderboards with a monthly theme reward, and a punishment ad for leaving the app during a session.
-4.  **Agent (Msg 5):** Asks for Spotify API credentials.
-5.  **User (Msg 4):** Confirms choices: Google auth, Spotify API, pre-designed avatars/image upload, Socket.io, and app-exit timer. Adds requirements for Pomodoro/Lock-In modes and rewards.
-6.  **Agent (Msg 3):** Asks clarifying questions about Authentication, Music, Avatars, Real-time features, and Study Time tracking.
+- **User Message 10:** Much better but the background is white. Id like it to be the dark grey almost black that is in the leaderboard_old. Also the header doesnt match the theme of the rest of the app so just take from the leaderboard_old, and add back the school tab as well. Then remove leaderboard_old. - **Status: Implemented.** The agent applied these final UI changes.
+- **User Message 9:** Looks crap. I want the old leader board where the background of each profile is that grey but the progress bar slowly fills the grey background for each name with the accent colour. the right side should just be the live time. no points. Does that make sense? - **Status: Implemented.** This was the first round of UI feedback that was addressed.
+- **User Message 8:** Do it all. - **Status: Implemented.** User confirmed to proceed with all proposed features.
+- **User Message 7:** Clarified implementation details for progress bars, music icon, and reset schedules. - **Status: Implemented.**
+- **User Message 6:** Now we need to make changes to the ranks page... - **Status: Implemented.** This was the main feature request for the session.
 
 **Project Health Check:**
--   **Broken:** None identified.
--   **Mocked:** No data is currently mocked. The  endpoint returns a hardcoded list, but the core features (timer, social, etc.) are unimplemented placeholders.
+- **Broken:** Potentially. The newly implemented feature is complex, comprises a significant portion of the app's core logic, and is entirely untested.
+- **Mocked:** The follow/message functionality is limited to API endpoints; no UI exists to view messages or follower lists.
 
 **3rd Party Integrations**
--   **Google Social Login:** To be implemented for user authentication.
--   **Google AdMob:** Key provided () for in-app advertising.
+- **Google Social Login:** Planned for authentication.
+- **Google AdMob:** Key provided. Integration is pending.
+- **Socket.IO:** Used for real-time communication between frontend and backend.
+- **Expo AV:** Used for music/audio detection on the client-side.
 
 **Testing status**
--   Testing agent used after significant changes: YES ().
--   Troubleshoot agent used after agent stuck in loop: NO.
--   Test files created: None.
--   Known regressions: None.
+- Testing agent used after significant changes: NO
+- Troubleshoot agent used after agent stuck in loop: NO
+- Test files created: None
+- Known regressions: None known, but high potential for bugs in the new feature.
 
 **Credentials to test flow:**
-No credentials are required at this stage. Google Login will be the first feature requiring user interaction for testing.
+No specific credentials are required. The agent must log in (or create a user) to access the main app and test the features. Multiple user accounts will be needed to properly test the leaderboard.
 
 **What agent forgot to execute**
-The agent has not forgotten anything. It logically built the foundation and tested the backend. It correctly identified that the next step requires user input regarding frontend testing before proceeding with feature implementation.
+The agent completely forgot to test any of the complex features it built. It implemented backend APIs, a new database schema, WebSocket communication, and a brand-new frontend UI, but never once verified if any of it worked functionally. The agent's work was purely code generation and visual tweaks without functional validation.
 
 </analysis>

@@ -506,10 +506,13 @@ async def end_study_session(
         }
     )
     
-    # Update user total study time
+    # Update user total study time and studying status
     await db.users.update_one(
         {"user_id": current_user.user_id},
-        {"$inc": {"total_study_time": duration_seconds}}
+        {
+            "$inc": {"total_study_time": duration_seconds},
+            "$set": {"is_studying": False, "current_session_start": None}
+        }
     )
     
     # Update school hours if user has a school
@@ -536,6 +539,12 @@ async def end_study_session(
                     "$inc": {"rank_points": milestone["points_reward"]}
                 }
             )
+    
+    # Emit WebSocket event for study ended
+    await sio.emit("study_ended", {
+        "user_id": current_user.user_id,
+        "duration_seconds": duration_seconds
+    }, room="global_leaderboard")
     
     return {
         "message": "Session ended",

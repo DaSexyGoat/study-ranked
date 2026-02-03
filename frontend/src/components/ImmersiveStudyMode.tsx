@@ -201,13 +201,13 @@ export function ImmersiveStudyMode({
       <View style={styles.container}>
       <StatusBar hidden />
       
+      {/* Full-screen progress bar overlay (left-to-right fill) */}
+      <Animated.View style={[styles.progressOverlayFullScreen, progressBarStyle]} />
+      
       {/* Background circle expansion */}
-      <Animated.View style={[styles.expandingCircle, circleStyle]}>
-        {/* Progress overlay (left-to-right fill) */}
-        <Animated.View style={[styles.progressOverlay, progressBarStyle]} />
-      </Animated.View>
+      <Animated.View style={[styles.expandingCircle, circleStyle]} />
 
-      {/* Main content */}
+      {/* Main content - wrap everything in GestureDetector */}
       <GestureDetector gesture={longPressGesture}>
         <View style={styles.contentContainer}>
           {/* Timer with glow */}

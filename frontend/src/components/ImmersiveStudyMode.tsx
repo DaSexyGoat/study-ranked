@@ -308,7 +308,12 @@ export function ImmersiveStudyMode({
 
   // Render Timer View (Page 1)
   const renderTimerView = () => (
-    <View style={[styles.pageContainer, { borderWidth: 3, borderColor: '#00ff00' }]}>
+    <View style={[styles.pageContainer, { 
+      borderWidth: 3, 
+      borderColor: '#00ff00',
+      width: SCREEN_WIDTH,
+      height: SCREEN_HEIGHT,
+    }]}>
       {/* DEBUG: Hard-coded 50% red fill from bottom */}
       <View 
         style={{
@@ -319,6 +324,7 @@ export function ImmersiveStudyMode({
           height: SCREEN_HEIGHT * 0.5,
           backgroundColor: '#ff0000',
           opacity: 0.8,
+          zIndex: 1,
         }}
         pointerEvents="none"
       />
@@ -331,14 +337,17 @@ export function ImmersiveStudyMode({
 
       {/* DEBUG LABEL */}
       <View style={{ position: 'absolute', top: 40, left: 20, zIndex: 999 }} pointerEvents="none">
-        <Text style={{ color: '#00ff00', fontSize: 18, fontWeight: 'bold' }}>
+        <Text style={{ color: '#00ff00', fontSize: 18, fontWeight: 'bold', backgroundColor: '#000' }}>
           DEBUG: CLOCK VIEW ACTIVE
+        </Text>
+        <Text style={{ color: '#ffffff', fontSize: 14, backgroundColor: '#000' }}>
+          Screen: {SCREEN_WIDTH}x{SCREEN_HEIGHT}
         </Text>
       </View>
 
       {/* Main content - centered */}
       <GestureDetector gesture={tapGesture}>
-        <View style={styles.timerContentContainer}>
+        <View style={[styles.timerContentContainer, { backgroundColor: 'rgba(0,255,0,0.1)' }]}>
           {/* Timer with glow */}
           <View style={styles.timerWrapper}>
             <Animated.Text style={[styles.timer, timerGlowStyle, { color: '#fff' }]}>

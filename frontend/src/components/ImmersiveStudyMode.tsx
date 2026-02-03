@@ -430,51 +430,45 @@ export function ImmersiveStudyMode({
               <View style={styles.barChartContainer}>
                 {schoolRankings.map((school, index) => {
                   const studyTime = school.monthly_study_seconds || 0;
-                  const barHeight = maxStudyTime > 0 ? (studyTime / maxStudyTime) * 200 : 0;
+                  const barHeight = maxStudyTime > 0 ? (studyTime / maxStudyTime) * 180 : 0;
+                  const minBarHeight = 30;
+                  const finalBarHeight = Math.max(barHeight, minBarHeight);
                   
                   return (
                     <View key={school.school_id} style={styles.barColumn}>
-                      {/* Bar */}
+                      {/* Bar with time label on top */}
                       <View style={styles.barWrapper}>
+                        {/* Time label above bar */}
+                        <Text style={[
+                          styles.barTimeLabelTop,
+                          school.isCurrentSchool && { color: accentColor }
+                        ]}>
+                          {formatDaysHoursMinutes(studyTime)}
+                        </Text>
+                        
+                        {/* Bar */}
                         <View 
                           style={[
                             styles.bar,
                             { 
-                              height: barHeight,
+                              height: finalBarHeight,
                               backgroundColor: school.isCurrentSchool ? accentColor : '#333',
                             }
                           ]}
-                        >
-                          {/* Active students indicator */}
-                          <View style={styles.activeStudentsIndicator}>
-                            <Ionicons name="people" size={12} color="#fff" />
-                            <Text style={styles.activeStudentsText}>{school.active_students_count}</Text>
-                          </View>
-                        </View>
+                        />
                       </View>
                       
                       {/* School info below bar */}
                       <View style={styles.barLabelContainer}>
-                        <View style={[
-                          styles.schoolCrestSmall,
-                          school.isCurrentSchool && { borderColor: accentColor, borderWidth: 2 }
-                        ]}>
-                          <Text style={styles.schoolLogoSmall}>{school.logo || '🎓'}</Text>
-                        </View>
                         <Text 
                           style={[
                             styles.schoolNameSmall, 
                             school.isCurrentSchool && { color: accentColor, fontWeight: 'bold' }
                           ]}
                           numberOfLines={1}
+                          ellipsizeMode="tail"
                         >
                           {school.name}
-                        </Text>
-                        <Text style={[
-                          styles.barTimeLabel,
-                          school.isCurrentSchool && { color: accentColor }
-                        ]}>
-                          {formatDaysHoursMinutes(studyTime)}
                         </Text>
                         <Text style={styles.rankBadge}>#{school.rank}</Text>
                       </View>

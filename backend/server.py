@@ -344,7 +344,17 @@ async def create_school(school: SchoolCreate, current_user: User = Depends(requi
         {"$set": {"school_id": school_id, "school_name": school.name}}
     )
     
-    return school_doc
+    # Return clean document without MongoDB ObjectId
+    return {
+        "school_id": school_id,
+        "name": school.name,
+        "colors": school.colors,
+        "total_study_hours": 0,
+        "member_count": 1,
+        "monthly_hours": 0,
+        "is_monthly_winner": False,
+        "created_at": school_doc["created_at"]
+    }
 
 @api_router.post("/schools/{school_id}/join")
 async def join_school(school_id: str, current_user: User = Depends(require_auth)):

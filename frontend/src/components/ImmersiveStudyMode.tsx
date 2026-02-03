@@ -191,10 +191,14 @@ export function ImmersiveStudyMode({
     onExit();
   };
 
-  if (!isVisible) return null;
-
   return (
-    <View style={styles.container}>
+    <Modal
+      visible={isVisible}
+      animationType="fade"
+      presentationStyle="fullScreen"
+      statusBarTranslucent
+    >
+      <View style={styles.container}>
       <StatusBar hidden />
       
       {/* Background circle expansion */}

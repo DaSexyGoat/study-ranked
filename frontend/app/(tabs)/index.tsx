@@ -344,9 +344,9 @@ export default function StudyScreen() {
 
   return (
     <>
-      {/* Immersive Study Mode */}
+      {/* Immersive Study Mode - Automatically shows when studying */}
       <ImmersiveStudyMode
-        isVisible={showImmersive && isStudying && !isOnBreak}
+        isVisible={isStudying && !isOnBreak}
         elapsedTime={elapsedTime}
         totalTime={getTotalTime()}
         accentColor={colors.primary}

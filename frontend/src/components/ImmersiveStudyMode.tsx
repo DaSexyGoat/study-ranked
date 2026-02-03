@@ -24,12 +24,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import { api } from '../services/api';
-
-// Conditionally import PagerView only for native platforms
-let PagerView: any = null;
-if (Platform.OS !== 'web') {
-  PagerView = require('react-native-pager-view').default;
-}
+import { SwipeablePager } from './SwipeablePager';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 

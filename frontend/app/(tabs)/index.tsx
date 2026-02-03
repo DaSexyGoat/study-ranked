@@ -428,10 +428,10 @@ export default function StudyScreen() {
           <View style={styles.controls}>
             <TouchableOpacity
               style={[styles.fullscreenToggle, { backgroundColor: colors.primary }]}
-              onPress={() => setShowFullscreen(true)}
+              onPress={() => setShowImmersive(true)}
             >
               <Ionicons name="expand" size={24} color="#fff" />
-              <Text style={styles.fullscreenToggleText}>Fullscreen Focus Mode</Text>
+              <Text style={styles.fullscreenToggleText}>Immersive Focus Mode</Text>
             </TouchableOpacity>
 
             <View style={styles.activeInfo}>

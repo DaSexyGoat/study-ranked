@@ -783,6 +783,109 @@ async def thumbs_up_answer(
     
     return {"message": "Liked!"}
 
+# ======================= FOLLOW & MESSAGE ROUTES =======================
+
+@api_router.post("/users/{user_id}/follow")
+async def follow_user(user_id: str, current_user: User = Depends(require_auth)):
+    if user_id == current_user.user_id:
+        raise HTTPException(status_code=400, detail="Cannot follow yourself")
+    
+    target_user = await db.users.find_one({"user_id": user_id}, {"_id": 0})
+    if not target_user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Add to following list
+    await db.users.update_one(
+        {"user_id": current_user.user_id},
+        {"$addToSet": {"following": user_id}}
+    )
+    
+    # Add to target's followers list
+    await db.users.update_one(
+        {"user_id": user_id},
+        {"$addToSet": {"followers": current_user.user_id}}
+    )
+    
+    return {"message": "User followed successfully"}
+
+@api_router.post("/users/{user_id}/unfollow")
+async def unfollow_user(user_id: str, current_user: User = Depends(require_auth)):
+    # Remove from following list
+    await db.users.update_one(
+        {"user_id": current_user.user_id},
+        {"$pull": {"following": user_id}}
+    )
+    
+    # Remove from target's followers list
+    await db.users.update_one(
+        {"user_id": user_id},
+        {"$pull": {"followers": current_user.user_id}}
+    )
+    
+    return {"message": "User unfollowed successfully"}
+
+@api_router.get("/users/{user_id}/follow-status")
+async def get_follow_status(user_id: str, current_user: User = Depends(require_auth)):
+    user = await db.users.find_one({"user_id": current_user.user_id}, {"_id": 0})
+    is_following = user_id in user.get("following", [])
+    return {"is_following": is_following}
+
+@api_router.post("/messages")
+async def send_message(message: MessageCreate, current_user: User = Depends(require_auth)):
+    receiver = await db.users.find_one({"user_id": message.receiver_id}, {"_id": 0})
+    if not receiver:
+        raise HTTPException(status_code=404, detail="Receiver not found")
+    
+    message_id = f"msg_{uuid.uuid4().hex[:16]}"
+    message_doc = {
+        "message_id": message_id,
+        "sender_id": current_user.user_id,
+        "sender_name": current_user.name,
+        "receiver_id": message.receiver_id,
+        "receiver_name": receiver["name"],
+        "content": message.content,
+        "read": False,
+        "created_at": datetime.now(timezone.utc)
+    }
+    await db.messages.insert_one(message_doc)
+    
+    # Emit real-time notification via WebSocket
+    await sio.emit("new_message", {
+        "message_id": message_id,
+        "sender_name": current_user.name,
+        "content": message.content
+    }, room=message.receiver_id)
+    
+    return message_doc
+
+@api_router.get("/messages")
+async def get_messages(current_user: User = Depends(require_auth)):
+    # Get all conversations
+    messages = await db.messages.find({
+        "$or": [
+            {"sender_id": current_user.user_id},
+            {"receiver_id": current_user.user_id}
+        ]
+    }, {"_id": 0}).sort("created_at", -1).to_list(100)
+    return messages
+
+@api_router.get("/messages/{user_id}")
+async def get_conversation(user_id: str, current_user: User = Depends(require_auth)):
+    messages = await db.messages.find({
+        "$or": [
+            {"sender_id": current_user.user_id, "receiver_id": user_id},
+            {"sender_id": user_id, "receiver_id": current_user.user_id}
+        ]
+    }, {"_id": 0}).sort("created_at", 1).to_list(100)
+    
+    # Mark as read
+    await db.messages.update_many(
+        {"sender_id": user_id, "receiver_id": current_user.user_id, "read": False},
+        {"$set": {"read": True}}
+    )
+    
+    return messages
+
 # ======================= LEADERBOARD ROUTES =======================
 
 @api_router.get("/leaderboard/global")

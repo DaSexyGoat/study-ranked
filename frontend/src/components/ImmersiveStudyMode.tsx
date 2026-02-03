@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,8 @@ import {
   StatusBar,
   TouchableOpacity,
   Modal,
+  Image,
+  ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, {
@@ -19,6 +21,8 @@ import Animated, {
   runOnJS,
 } from 'react-native-reanimated';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
+import PagerView from 'react-native-pager-view';
+import { api } from '../services/api';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -30,6 +34,8 @@ interface ImmersiveStudyModeProps {
   studyMode: 'free' | 'pomodoro' | 'lockin';
   onExit: () => void;
   onComplete?: () => void;
+  userId: string;
+  userSchoolId?: string;
 }
 
 export function ImmersiveStudyMode({

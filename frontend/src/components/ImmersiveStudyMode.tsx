@@ -236,7 +236,7 @@ export function ImmersiveStudyMode({
               </TouchableOpacity>
             </View>
           </View>
-        </Animated.View>
+        </View>
       </Modal>
 
       {/* Celebration screen */}

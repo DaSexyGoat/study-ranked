@@ -46,9 +46,19 @@ export function ImmersiveStudyMode({
   studyMode,
   onExit,
   onComplete,
+  userId,
+  userSchoolId,
 }: ImmersiveStudyModeProps) {
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [showDots, setShowDots] = useState(false);
+  const [personalRankings, setPersonalRankings] = useState<any[]>([]);
+  const [schoolRankings, setSchoolRankings] = useState<any[]>([]);
+  const [loadingRankings, setLoadingRankings] = useState(false);
+  
+  const pagerRef = useRef<any>(null);
+  const dotsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   
   // Animation values
   const circleScale = useSharedValue(0);
@@ -56,6 +66,7 @@ export function ImmersiveStudyMode({
   const progressValue = useSharedValue(0);
   const glowIntensity = useSharedValue(1);
   const celebrationScale = useSharedValue(0);
+  const dotsOpacity = useSharedValue(0);
 
   // Calculate progress (0 to 1)
   const getProgress = () => {

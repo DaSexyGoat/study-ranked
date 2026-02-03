@@ -1,0 +1,293 @@
+import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+
+interface SchoolData {
+  school_id: string;
+  name: string;
+  colors: {
+    primary: string;
+    secondary: string;
+  };
+  logo: string;
+  monthly_study_seconds: number;
+  monthly_study_hours: number;
+  active_students_count: number;
+  member_count: number;
+}
+
+interface SchoolBarChartProps {
+  schools: SchoolData[];
+  onSchoolPress: (school: SchoolData) => void;
+}
+
+export const SchoolBarChart: React.FC<SchoolBarChartProps> = ({ schools, onSchoolPress }) => {
+  if (schools.length === 0) {
+    return (
+      <View style={styles.emptyState}>
+        <Text style={styles.emptyText}>No school data available</Text>
+      </View>
+    );
+  }
+
+  // Find the maximum study hours for relative scaling
+  const maxHours = Math.max(...schools.map(s => s.monthly_study_hours), 1);
+
+  // Top 3 schools are prominently displayed
+  const topSchools = schools.slice(0, 3);
+  const otherSchools = schools.slice(3);
+
+  const formatHours = (hours: number) => {
+    if (hours >= 1) {
+      return `${hours.toFixed(1)}h`;
+    }
+    const minutes = Math.round(hours * 60);
+    return `${minutes}m`;
+  };
+
+  const renderBar = (school: SchoolData, index: number, isTopThree: boolean = false) => {
+    const heightPercentage = (school.monthly_study_hours / maxHours) * 100;
+    const barHeight = isTopThree ? Math.max(heightPercentage * 2.5, 30) : Math.max(heightPercentage * 2, 25);
+    
+    return (
+      <TouchableOpacity 
+        key={school.school_id} 
+        style={[
+          styles.barContainer,
+          isTopThree ? styles.topBarContainer : styles.regularBarContainer
+        ]}
+        onPress={() => onSchoolPress(school)}
+        activeOpacity={0.7}
+      >
+        {/* Bar with school color */}
+        <View style={styles.barWrapper}>
+          <View 
+            style={[
+              styles.bar,
+              { 
+                height: barHeight,
+                backgroundColor: school.colors.primary,
+              }
+            ]}
+          >
+            {/* Ranking Badge */}
+            {isTopThree && (
+              <View style={[styles.rankBadge, { backgroundColor: getRankBadgeColor(index) }]}>
+                <Text style={styles.rankBadgeText}>#{index + 1}</Text>
+              </View>
+            )}
+            
+            {/* Study Hours */}
+            <View style={styles.barContent}>
+              <Text style={[styles.barHours, isTopThree && styles.topBarHours]}>
+                {formatHours(school.monthly_study_hours)}
+              </Text>
+            </View>
+          </View>
+        </View>
+        
+        {/* School Logo (Emoji) */}
+        <View style={styles.logoContainer}>
+          <Text style={[styles.logo, isTopThree && styles.topLogo]}>
+            {school.logo}
+          </Text>
+        </View>
+        
+        {/* School Name */}
+        <Text 
+          style={[styles.schoolName, isTopThree && styles.topSchoolName]} 
+          numberOfLines={2}
+        >
+          {school.name}
+        </Text>
+        
+        {/* Active Students Count */}
+        <View style={styles.activeContainer}>
+          <View style={[styles.activeDot, school.active_students_count > 0 && styles.activeDotGreen]} />
+          <Text style={[styles.activeCount, isTopThree && styles.topActiveCount]}>
+            {school.active_students_count} studying
+          </Text>
+        </View>
+      </TouchableOpacity>
+    );
+  };
+
+  const getRankBadgeColor = (index: number) => {
+    switch (index) {
+      case 0: return '#FFD700'; // Gold
+      case 1: return '#C0C0C0'; // Silver
+      case 2: return '#CD7F32'; // Bronze
+      default: return '#6b7280';
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.sectionTitle}>Ontario Universities - Monthly Rankings</Text>
+      <Text style={styles.subtitle}>Scroll right to see more schools</Text>
+      
+      <ScrollView 
+        horizontal 
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+        style={styles.scrollView}
+      >
+        {/* Top 3 Schools - Prominently Featured */}
+        {topSchools.map((school, index) => renderBar(school, index, true))}
+        
+        {/* Other Schools - Smaller */}
+        {otherSchools.map((school, index) => renderBar(school, index + 3, false))}
+      </ScrollView>
+    </View>
+  );
+};
+
+const getRankBadgeColor = (index: number) => {
+  switch (index) {
+    case 0: return '#FFD700'; // Gold
+    case 1: return '#C0C0C0'; // Silver
+    case 2: return '#CD7F32'; // Bronze
+    default: return '#6b7280';
+  }
+};
+
+const styles = StyleSheet.create({
+  container: {
+    marginVertical: 16,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#fff',
+    paddingHorizontal: 20,
+    marginBottom: 4,
+  },
+  subtitle: {
+    fontSize: 12,
+    color: '#9ca3af',
+    paddingHorizontal: 20,
+    marginBottom: 12,
+  },
+  scrollView: {
+    flexGrow: 0,
+  },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    alignItems: 'flex-end',
+  },
+  barContainer: {
+    alignItems: 'center',
+    marginHorizontal: 6,
+  },
+  topBarContainer: {
+    width: 110,
+  },
+  regularBarContainer: {
+    width: 85,
+  },
+  barWrapper: {
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    minHeight: 200,
+  },
+  bar: {
+    width: '100%',
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    position: 'relative',
+  },
+  rankBadge: {
+    position: 'absolute',
+    top: 8,
+    left: '50%',
+    transform: [{ translateX: -18 }],
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#fff',
+  },
+  rankBadgeText: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    color: '#1a1a1a',
+  },
+  barContent: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  barHours: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#fff',
+    textAlign: 'center',
+  },
+  topBarHours: {
+    fontSize: 18,
+  },
+  logoContainer: {
+    marginTop: 8,
+    marginBottom: 4,
+  },
+  logo: {
+    fontSize: 28,
+  },
+  topLogo: {
+    fontSize: 40,
+  },
+  schoolName: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#e5e7eb',
+    textAlign: 'center',
+    marginTop: 4,
+    lineHeight: 14,
+  },
+  topSchoolName: {
+    fontSize: 13,
+    lineHeight: 16,
+  },
+  activeContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderRadius: 10,
+  },
+  activeDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#6b7280',
+    marginRight: 4,
+  },
+  activeDotGreen: {
+    backgroundColor: '#10b981',
+  },
+  activeCount: {
+    fontSize: 9,
+    color: '#d1d5db',
+  },
+  topActiveCount: {
+    fontSize: 10,
+  },
+  emptyState: {
+    padding: 40,
+    alignItems: 'center',
+  },
+  emptyText: {
+    color: '#9ca3af',
+    fontSize: 14,
+  },
+});

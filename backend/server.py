@@ -437,6 +437,21 @@ async def start_study_session(
     }
     await db.study_sessions.insert_one(session)
     
+    # Update user status to studying
+    await db.users.update_one(
+        {"user_id": current_user.user_id},
+        {"$set": {"is_studying": True, "current_session_start": start_time}}
+    )
+    
+    # Emit WebSocket event for real-time updates
+    user_data = await db.users.find_one({"user_id": current_user.user_id}, {"_id": 0})
+    await sio.emit("study_started", {
+        "user_id": current_user.user_id,
+        "user_name": current_user.name,
+        "session_start": start_time.isoformat(),
+        "music_listening": user_data.get("music_listening", False)
+    }, room="global_leaderboard")
+    
     # Return clean document without MongoDB ObjectId
     return {
         "session_id": session_id,

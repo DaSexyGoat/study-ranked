@@ -126,14 +126,25 @@ export default function LeaderboardScreen() {
         fetchLeaderboard();
       };
       
+      const handleSchoolActiveUpdate = (data: { school_id: string; active_count: number }) => {
+        // Update the active count for the specific school in real-time
+        setSchoolsData(prev => prev.map(school => 
+          school.school_id === data.school_id 
+            ? { ...school, active_students_count: data.active_count }
+            : school
+        ));
+      };
+      
       socketService.on('study_started', handleStudyStarted);
       socketService.on('study_ended', handleStudyEnded);
       socketService.on('leaderboard_update', handleStudyStarted);
+      socketService.on('school_active_update', handleSchoolActiveUpdate);
       
       return () => {
         socketService.off('study_started', handleStudyStarted);
         socketService.off('study_ended', handleStudyEnded);
         socketService.off('leaderboard_update', handleStudyStarted);
+        socketService.off('school_active_update', handleSchoolActiveUpdate);
       };
     }
   }, [fetchLeaderboard, user]);

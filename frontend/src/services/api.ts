@@ -4,7 +4,7 @@ import Constants from 'expo-constants';
 // Get API URL from app config (for native) or env var (for web)
 const API_BASE_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_API_URL || 
                      process.env.EXPO_PUBLIC_API_URL || 
-                     'https://88b57981-fd71-4c67-bfa8-9221a2f9ba40.preview.emergentagent.com';
+                     'https://leaderboard-app-8.ngrok.io';
 
 console.log('🔧 API Configuration:');
 console.log('   Base URL:', API_BASE_URL);

@@ -151,21 +151,36 @@ class StudyRankedTester:
         if success and result.get("response"):
             school_id = result["response"].get("school_id")
         
+        # Test join school (if we have a school_id)
+        if school_id:
+            success, result = self.test_endpoint("POST", f"/schools/{school_id}/join")
+            self.test_results["schools_join"] = {"success": success, "details": result}
+            print(f"  POST /schools/{{id}}/join: {'✅' if success else '❌'}")
+        
         # Test school leaderboard
         success, result = self.test_endpoint("GET", "/schools/leaderboard", auth=False)
         self.test_results["schools_leaderboard"] = {"success": success, "details": result}
         print(f"  GET /schools/leaderboard: {'✅' if success else '❌'}")
+        
+        # Test monthly schools leaderboard
+        success, result = self.test_endpoint("GET", "/leaderboard/schools/monthly", auth=False)
+        self.test_results["schools_monthly_leaderboard"] = {"success": success, "details": result}
+        print(f"  GET /leaderboard/schools/monthly: {'✅' if success else '❌'}")
         
         # Test monthly winner
         success, result = self.test_endpoint("GET", "/schools/winner", auth=False)
         self.test_results["schools_winner"] = {"success": success, "details": result}
         print(f"  GET /schools/winner: {'✅' if success else '❌'}")
         
-        # Test join school (if we have a school_id)
-        if school_id:
-            success, result = self.test_endpoint("POST", f"/schools/{school_id}/join")
-            self.test_results["schools_join"] = {"success": success, "details": result}
-            print(f"  POST /schools/{{id}}/join: {'✅' if success else '❌'}")
+        # Test top contributors
+        success, result = self.test_endpoint("GET", "/schools/top-contributors", auth=False)
+        self.test_results["schools_top_contributors"] = {"success": success, "details": result}
+        print(f"  GET /schools/top-contributors: {'✅' if success else '❌'}")
+        
+        # Test seed Ontario universities
+        success, result = self.test_endpoint("POST", "/schools/seed-ontario", auth=False)
+        self.test_results["schools_seed_ontario"] = {"success": success, "details": result}
+        print(f"  POST /schools/seed-ontario: {'✅' if success else '❌'}")
         
         return school_id
     

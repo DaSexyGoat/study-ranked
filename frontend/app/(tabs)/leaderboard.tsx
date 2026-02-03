@@ -402,19 +402,36 @@ export default function LeaderboardScreen() {
         </View>
       )}
 
-      {/* School Rankings Section - Only show for School tab */}
-      {leaderboardType === 'school' && schoolLeaderboard.length > 0 && (
-        <View style={styles.schoolSection}>
-          <Text style={styles.sectionTitle}>School Rankings</Text>
-          <FlatList
-            data={schoolLeaderboard.slice(0, 3)}
-            renderItem={renderSchool}
-            keyExtractor={(item) => item.school_id}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.schoolList}
-          />
-        </View>
+      {/* School Bar Chart - Only show for School tab */}
+      {leaderboardType === 'school' && (
+        <>
+          {selectedSchool && (
+            <View style={styles.schoolHeader}>
+              <TouchableOpacity 
+                style={styles.backButton}
+                onPress={() => setSelectedSchool(null)}
+              >
+                <Ionicons name="arrow-back" size={24} color="#fff" />
+              </TouchableOpacity>
+              <View style={styles.schoolHeaderInfo}>
+                <Text style={styles.schoolHeaderLogo}>{selectedSchool.logo}</Text>
+                <View>
+                  <Text style={styles.schoolHeaderName}>{selectedSchool.name}</Text>
+                  <Text style={styles.schoolHeaderSubtext}>
+                    Top Contributors - {Math.round(selectedSchool.monthly_study_hours)}h this month
+                  </Text>
+                </View>
+              </View>
+            </View>
+          )}
+          
+          {!selectedSchool && schoolsData.length > 0 && (
+            <SchoolBarChart 
+              schools={schoolsData} 
+              onSchoolPress={handleSchoolPress}
+            />
+          )}
+        </>
       )}
       
       {/* Leaderboard List */}
@@ -429,7 +446,11 @@ export default function LeaderboardScreen() {
         ListEmptyComponent={
           <View style={styles.emptyState}>
             <Ionicons name="trophy-outline" size={64} color="#9ca3af" />
-            <Text style={styles.emptyText}>No rankings yet</Text>
+            <Text style={styles.emptyText}>
+              {leaderboardType === 'school' && !selectedSchool 
+                ? 'Tap a school to view top contributors' 
+                : 'No rankings yet'}
+            </Text>
           </View>
         }
       />

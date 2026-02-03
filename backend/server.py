@@ -39,12 +39,18 @@ class User(BaseModel):
     avatar_config: Optional[Dict[str, str]] = None
     school_id: Optional[str] = None
     school_name: Optional[str] = None
+    country: Optional[str] = None  # Country code (e.g., "US", "CA", "GB")
     total_study_time: int = 0  # in seconds
     current_streak: int = 0
     longest_streak: int = 0
     rank_points: int = 0
     current_music: Optional[str] = None
     current_subject: Optional[str] = None
+    is_studying: bool = False  # Currently in a study session
+    music_listening: bool = False  # Listening to music while studying
+    current_session_start: Optional[datetime] = None  # When current session started
+    followers: List[str] = []  # List of user_ids who follow this user
+    following: List[str] = []  # List of user_ids this user follows
     milestones_achieved: List[str] = []
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 

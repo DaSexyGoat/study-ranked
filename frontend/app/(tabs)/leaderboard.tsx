@@ -200,50 +200,6 @@ export default function LeaderboardScreen() {
     return '#6b7280';
   };
 
-  const handleFollow = async (targetUser: LeaderUser) => {
-    try {
-      const isFollowing = followStatus[targetUser.user_id];
-      
-      if (isFollowing) {
-        await api.post(`/users/${targetUser.user_id}/unfollow`);
-        setFollowStatus(prev => ({ ...prev, [targetUser.user_id]: false }));
-      } else {
-        await api.post(`/users/${targetUser.user_id}/follow`);
-        setFollowStatus(prev => ({ ...prev, [targetUser.user_id]: true }));
-      }
-    } catch (error) {
-      Alert.alert('Error', 'Failed to update follow status');
-    }
-  };
-
-  const handleMessage = (targetUser: LeaderUser) => {
-    setSelectedUser(targetUser);
-    setMessageModal(true);
-  };
-
-  const handleSchoolPress = (school: SchoolData) => {
-    setSelectedSchool(school);
-    // The fetchLeaderboard will automatically fetch the school's top contributors
-    // when selectedSchool changes
-  };
-
-  const sendMessage = async () => {
-    if (!messageText.trim() || !selectedUser) return;
-    
-    try {
-      await api.post('/messages', {
-        receiver_id: selectedUser.user_id,
-        content: messageText.trim(),
-      });
-      Alert.alert('Success', 'Message sent!');
-      setMessageModal(false);
-      setMessageText('');
-      setSelectedUser(null);
-    } catch (error) {
-      Alert.alert('Error', 'Failed to send message');
-    }
-  };
-
   const getProgressPercentage = (studyTime: number, maxTime: number) => {
     if (maxTime === 0) return 0;
     return Math.min((studyTime / maxTime) * 100, 100);

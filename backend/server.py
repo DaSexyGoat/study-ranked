@@ -606,6 +606,7 @@ async def get_notes(subject: Optional[str] = None):
 @api_router.post("/notes")
 async def create_note(note: NoteCreate, current_user: User = Depends(require_auth)):
     note_id = f"note_{uuid.uuid4().hex[:8]}"
+    created_at = datetime.now(timezone.utc)
     note_doc = {
         "note_id": note_id,
         "user_id": current_user.user_id,
@@ -615,10 +616,22 @@ async def create_note(note: NoteCreate, current_user: User = Depends(require_aut
         "subject": note.subject,
         "thumbs_up": 0,
         "thumbs_up_users": [],
-        "created_at": datetime.now(timezone.utc)
+        "created_at": created_at
     }
     await db.notes.insert_one(note_doc)
-    return note_doc
+    
+    # Return clean document without MongoDB ObjectId
+    return {
+        "note_id": note_id,
+        "user_id": current_user.user_id,
+        "user_name": current_user.name,
+        "title": note.title,
+        "content": note.content,
+        "subject": note.subject,
+        "thumbs_up": 0,
+        "thumbs_up_users": [],
+        "created_at": created_at
+    }
 
 @api_router.post("/notes/{note_id}/thumbs-up")
 async def thumbs_up_note(note_id: str, current_user: User = Depends(require_auth)):

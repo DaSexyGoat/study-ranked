@@ -170,55 +170,47 @@ export const SchoolBarChart: React.FC<SchoolBarChartProps> = ({
       >
         {/* Fixed height container with bars aligned to bottom */}
         <View style={[styles.barWrapper, { height: maxBarHeight }]}>
-          <View 
-            style={[
-              styles.bar,
-              { 
-                height: barHeight,
-                backgroundColor: school.colors.primary,
-              }
-            ]}
-          >
-            {/* Ranking Badge */}
-            {isTopThree && (
-              <View style={[styles.rankBadge, { backgroundColor: getRankBadgeColor(index) }]}>
-                <Text style={styles.rankBadgeText}>#{index + 1}</Text>
-              </View>
-            )}
-            
-            {/* Study Hours */}
-            <View style={styles.barContent}>
-              <Text style={[styles.barHours, isTopThree && styles.topBarHours]}>
-                {formatHours(school.monthly_study_hours)}
-              </Text>
-            </View>
-          </View>
+          <AnimatedBar
+            school={school}
+            barHeight={barHeight}
+            isTopThree={isTopThree}
+            index={index}
+            onPress={() => onSchoolPress(school)}
+            isUpdated={isUpdated}
+          />
         </View>
         
         {/* School Crest/Logo (PNG Image on top of bar) */}
-        <View style={styles.logoContainer}>
+        <Animated.View 
+          entering={FadeIn.delay(index * 80 + 200).duration(400)}
+          style={styles.logoContainer}
+        >
           <Image
             source={{ uri: school.logo }}
             style={[styles.logoImage, isTopThree && styles.topLogoImage]}
             resizeMode="contain"
           />
-        </View>
+        </Animated.View>
         
         {/* School Name */}
-        <Text 
+        <Animated.Text
+          entering={FadeInUp.delay(index * 80 + 300).duration(400)}
           style={[styles.schoolName, isTopThree && styles.topSchoolName]} 
           numberOfLines={2}
         >
           {school.name}
-        </Text>
+        </Animated.Text>
         
         {/* Active Students Count */}
-        <View style={styles.activeContainer}>
+        <Animated.View 
+          entering={FadeInUp.delay(index * 80 + 400).duration(400)}
+          style={styles.activeContainer}
+        >
           <View style={[styles.activeDot, school.active_students_count > 0 && styles.activeDotGreen]} />
           <Text style={[styles.activeCount, isTopThree && styles.topActiveCount]}>
             {school.active_students_count} studying
           </Text>
-        </View>
+        </Animated.View>
       </TouchableOpacity>
     );
   };

@@ -435,51 +435,131 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: '#fff',
+  },
+  mainTabs: {
+    flexDirection: 'row',
+    paddingHorizontal: 20,
+    marginBottom: 16,
+  },
+  mainTab: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+    backgroundColor: '#1a1a1a',
+    marginRight: 10,
+  },
+  activeMainTab: {
+    backgroundColor: 'rgba(99, 102, 241, 0.2)',
+  },
+  mainTabText: {
+    color: '#6b7280',
+    marginLeft: 6,
+    fontWeight: '600',
+  },
+  activeMainTabText: {
+    color: '#6366f1',
   },
   filterContainer: {
     flexDirection: 'row',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
+    paddingHorizontal: 20,
+    marginBottom: 16,
+    gap: 8,
   },
   filterButton: {
     flex: 1,
-    paddingVertical: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 20,
+    backgroundColor: '#1a1a1a',
     alignItems: 'center',
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
   },
   filterButtonActive: {
-    borderBottomWidth: 2,
+    backgroundColor: 'rgba(99, 102, 241, 0.2)',
   },
   filterText: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '600',
     color: '#6b7280',
   },
   filterTextActive: {
     fontWeight: '700',
   },
-  listContent: {
+  schoolSection: {
+    marginBottom: 16,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#fff',
+    paddingHorizontal: 20,
+    marginBottom: 12,
+  },
+  schoolList: {
+    paddingHorizontal: 20,
+  },
+  schoolCard: {
+    backgroundColor: '#1a1a1a',
+    borderRadius: 16,
     padding: 16,
+    marginRight: 12,
+    width: 160,
+    position: 'relative',
+  },
+  winnerCard: {
+    borderWidth: 2,
+    borderColor: '#ffd700',
+  },
+  schoolInfo: {
+    marginTop: 8,
+  },
+  schoolName: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  schoolMembers: {
+    fontSize: 12,
+    color: '#9ca3af',
+    marginTop: 2,
+  },
+  schoolStats: {
+    marginTop: 12,
+  },
+  schoolHours: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#6366f1',
+  },
+  monthlyLabel: {
+    fontSize: 10,
+    color: '#6b7280',
+  },
+  crownBadge: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+  },
+  listContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 20,
   },
   userCard: {
     position: 'relative',
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f3f4f6',
-    borderRadius: 12,
+    backgroundColor: '#1a1a1a',
+    borderRadius: 16,
     padding: 12,
-    marginBottom: 12,
+    marginBottom: 10,
     overflow: 'hidden',
   },
   currentUserCard: {
@@ -491,7 +571,7 @@ const styles = StyleSheet.create({
     left: 0,
     top: 0,
     bottom: 0,
-    borderRadius: 12,
+    borderRadius: 16,
   },
   contentLayer: {
     flexDirection: 'row',
@@ -500,16 +580,16 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   rankBadge: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
   },
   rankText: {
-    color: '#fff',
-    fontSize: 14,
+    color: '#000',
+    fontSize: 12,
     fontWeight: '700',
   },
   avatarContainer: {
@@ -525,7 +605,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#e0e7ff',
+    backgroundColor: '#2d2d2d',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -534,7 +614,7 @@ const styles = StyleSheet.create({
     bottom: -4,
     right: -4,
     fontSize: 14,
-    backgroundColor: '#fff',
+    backgroundColor: '#1a1a1a',
     borderRadius: 8,
     padding: 2,
   },
@@ -549,7 +629,7 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1f2937',
+    color: '#fff',
     flex: 1,
     marginRight: 8,
   },
@@ -564,7 +644,7 @@ const styles = StyleSheet.create({
   },
   schoolText: {
     fontSize: 12,
-    color: '#6b7280',
+    color: '#9ca3af',
   },
   timeContainer: {
     marginRight: 8,
@@ -574,6 +654,7 @@ const styles = StyleSheet.create({
   timeText: {
     fontSize: 16,
     fontWeight: '700',
+    color: '#fff',
   },
   actions: {
     flexDirection: 'row',
@@ -583,12 +664,12 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#fff',
+    backgroundColor: '#2d2d2d',
     alignItems: 'center',
     justifyContent: 'center',
   },
   actionButtonFollowing: {
-    backgroundColor: '#d1fae5',
+    backgroundColor: 'rgba(16, 185, 129, 0.2)',
   },
   emptyState: {
     alignItems: 'center',
@@ -597,7 +678,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
-    color: '#9ca3af',
+    color: '#6b7280',
     marginTop: 16,
   },
   modalOverlay: {
@@ -606,7 +687,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: '#fff',
+    backgroundColor: '#1a1a1a',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 20,
@@ -621,13 +702,14 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#1f2937',
+    color: '#fff',
   },
   messageInput: {
-    backgroundColor: '#f3f4f6',
+    backgroundColor: '#2d2d2d',
     borderRadius: 12,
     padding: 16,
     fontSize: 16,
+    color: '#fff',
     minHeight: 120,
     marginBottom: 16,
   },

@@ -280,7 +280,6 @@ export default function StudyScreen() {
       setCurrentSession(response.data);
       setIsStudying(true);
       setElapsedTime(0);
-      setShowImmersive(true); // Auto-enter immersive mode
       
       // Update music and subject
       if (currentMusic || currentSubject) {

@@ -782,6 +782,7 @@ const styles = StyleSheet.create({
     width: 24,
     backgroundColor: '#6366f1',
   },
+  // Dialog styles
   dialogOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.9)',
@@ -840,6 +841,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
+  // Celebration styles
   celebrationContainer: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(0, 0, 0, 0.95)',

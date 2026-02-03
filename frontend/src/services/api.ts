@@ -1,10 +1,16 @@
 import axios from 'axios';
+import Constants from 'expo-constants';
 
-// Always use the backend URL from environment variable
-const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
+// Get API URL from app config (for native) or env var (for web)
+const API_BASE_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_API_URL || 
+                     process.env.EXPO_PUBLIC_API_URL || 
+                     'https://88b57981-fd71-4c67-bfa8-9221a2f9ba40.preview.emergentagent.com';
+
+console.log('🔧 API Configuration:');
+console.log('   Base URL:', API_BASE_URL);
 
 export const api = axios.create({
-  baseURL: `${BACKEND_URL}/api`,
+  baseURL: `${API_BASE_URL}/api`,
   timeout: 30000,
   headers: {
     'Content-Type': 'application/json',

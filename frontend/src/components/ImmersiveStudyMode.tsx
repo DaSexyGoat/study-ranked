@@ -416,68 +416,89 @@ export function ImmersiveStudyMode({
   };
 
   // Render School Rankings View (Page 3)
-  const renderSchoolRankingsView = () => (
-    <View style={styles.pageContainer}>
+  const renderSchoolRankingsView = () => {
+    // Find the max study time for bar chart scaling
+    const maxStudyTime = schoolRankings.length > 0 ? 
+      Math.max(...schoolRankings.map(s => s.monthly_study_seconds || 0)) : 1;
+    
+    return (
       <GestureDetector gesture={tapGesture}>
-        <View style={styles.rankingsContainer}>
-          <Text style={styles.rankingsTitle}>School Rankings</Text>
-          <Text style={styles.rankingsSubtitle}>Monthly Competition</Text>
-          
-          {!userSchoolId ? (
-            <View style={styles.noSchoolContainer}>
-              <Ionicons name="school-outline" size={60} color="#666" />
-              <Text style={styles.noSchoolText}>Join a school to see rankings</Text>
-            </View>
-          ) : loadingRankings && schoolRankings.length === 0 ? (
-            <ActivityIndicator size="large" color={accentColor} style={styles.loader} />
-          ) : (
-            <View style={styles.rankingsList}>
-              {schoolRankings.map((school, index) => (
-                <View
-                  key={school.school_id}
-                  style={[
-                    styles.schoolRankingItem,
-                    school.isCurrentSchool && styles.currentSchoolItem,
-                  ]}
-                >
-                  <View style={styles.rankingLeft}>
-                    <Text style={[styles.rankNumber, school.isCurrentSchool && styles.currentUserText]}>
-                      #{school.rank}
-                    </Text>
-                    <View style={[
-                      styles.schoolCrest,
-                      school.isCurrentSchool && { borderColor: accentColor, borderWidth: 2 }
-                    ]}>
-                      <Text style={styles.schoolLogo}>{school.logo || '🎓'}</Text>
-                    </View>
-                    <View style={styles.schoolInfo}>
-                      <Text style={[styles.schoolName, school.isCurrentSchool && styles.currentUserText]}>
-                        {school.name}
-                      </Text>
-                      <View style={styles.schoolStats}>
-                        <Ionicons name="people" size={14} color="#666" />
-                        <Text style={styles.schoolStatText}>
-                          {school.active_students_count} active
+        <View style={styles.pageContainer}>
+          <View style={styles.rankingsContainer}>
+            <Text style={styles.rankingsTitle}>School Rankings</Text>
+            <Text style={styles.rankingsSubtitle}>Monthly Competition</Text>
+            
+            {!userSchoolId ? (
+              <View style={styles.noSchoolContainer}>
+                <Ionicons name="school-outline" size={60} color="#666" />
+                <Text style={styles.noSchoolText}>Join a school to see rankings</Text>
+              </View>
+            ) : loadingRankings && schoolRankings.length === 0 ? (
+              <ActivityIndicator size="large" color={accentColor} style={styles.loader} />
+            ) : (
+              <View style={styles.barChartContainer}>
+                {schoolRankings.map((school, index) => {
+                  const studyTime = school.monthly_study_seconds || 0;
+                  const barHeight = maxStudyTime > 0 ? (studyTime / maxStudyTime) * 200 : 0;
+                  
+                  return (
+                    <View key={school.school_id} style={styles.barColumn}>
+                      {/* Bar */}
+                      <View style={styles.barWrapper}>
+                        <View 
+                          style={[
+                            styles.bar,
+                            { 
+                              height: barHeight,
+                              backgroundColor: school.isCurrentSchool ? accentColor : '#333',
+                            }
+                          ]}
+                        >
+                          {/* Active students indicator */}
+                          <View style={styles.activeStudentsIndicator}>
+                            <Ionicons name="people" size={12} color="#fff" />
+                            <Text style={styles.activeStudentsText}>{school.active_students_count}</Text>
+                          </View>
+                        </View>
+                      </View>
+                      
+                      {/* School info below bar */}
+                      <View style={styles.barLabelContainer}>
+                        <View style={[
+                          styles.schoolCrestSmall,
+                          school.isCurrentSchool && { borderColor: accentColor, borderWidth: 2 }
+                        ]}>
+                          <Text style={styles.schoolLogoSmall}>{school.logo || '🎓'}</Text>
+                        </View>
+                        <Text 
+                          style={[
+                            styles.schoolNameSmall, 
+                            school.isCurrentSchool && { color: accentColor, fontWeight: 'bold' }
+                          ]}
+                          numberOfLines={1}
+                        >
+                          {school.name}
                         </Text>
+                        <Text style={[
+                          styles.barTimeLabel,
+                          school.isCurrentSchool && { color: accentColor }
+                        ]}>
+                          {formatDaysHoursMinutes(studyTime)}
+                        </Text>
+                        <Text style={styles.rankBadge}>#{school.rank}</Text>
                       </View>
                     </View>
-                  </View>
-                  <View style={styles.rankingRight}>
-                    <Text style={[styles.studyTime, school.isCurrentSchool && styles.currentUserText]}>
-                      {Math.floor(school.monthly_study_hours || 0)}h
-                    </Text>
-                    <Text style={styles.liveUpdate}>+{Math.floor(Math.random() * 10)}m</Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-          )}
-          
-          <Text style={styles.swipeHint}>Swipe left to return to timer</Text>
+                  );
+                })}
+              </View>
+            )}
+            
+            <Text style={styles.swipeHint}>Swipe left to return to timer</Text>
+          </View>
         </View>
       </GestureDetector>
-    </View>
-  );
+    );
+  };
 
   return (
     <Modal

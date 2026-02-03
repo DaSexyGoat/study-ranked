@@ -10,6 +10,8 @@ import {
   TextInput,
   ScrollView,
   Modal,
+  Dimensions,
+  StatusBar,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,6 +19,7 @@ import { useAuth } from '../../src/context/AuthContext';
 import { useTheme } from '../../src/context/ThemeContext';
 import { api } from '../../src/services/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Svg, { Rect } from 'react-native-svg';
 
 type StudyMode = 'free' | 'pomodoro' | 'lockin';
 

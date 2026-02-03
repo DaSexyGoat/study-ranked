@@ -192,7 +192,6 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    minHeight: 200,
   },
   bar: {
     width: '100%',
@@ -239,6 +238,14 @@ const styles = StyleSheet.create({
   logoContainer: {
     marginTop: 8,
     marginBottom: 4,
+  },
+  logoImage: {
+    width: 40,
+    height: 40,
+  },
+  topLogoImage: {
+    width: 60,
+    height: 60,
   },
   logo: {
     fontSize: 28,

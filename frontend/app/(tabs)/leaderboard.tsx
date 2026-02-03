@@ -446,76 +446,28 @@ export default function LeaderboardScreen() {
         </View>
       )}
 
-      {/* School Bar Chart - Only show for School tab */}
-      {leaderboardType === 'school' && (
-        <>
-          {selectedSchool && (
-            <View style={styles.schoolHeader}>
-              <TouchableOpacity 
-                style={styles.backButton}
-                onPress={() => setSelectedSchool(null)}
-              >
-                <Ionicons name="arrow-back" size={24} color="#fff" />
-              </TouchableOpacity>
-              <View style={styles.schoolHeaderInfo}>
-                <Text style={styles.schoolHeaderLogo}>{selectedSchool.logo}</Text>
-                <View>
-                  <Text style={styles.schoolHeaderName}>{selectedSchool.name}</Text>
-                  <Text style={styles.schoolHeaderSubtext}>
-                    Top Contributors - {Math.round(selectedSchool.monthly_study_hours)}h this month
-                  </Text>
-                </View>
-              </View>
+      {/* School Tab: Selected School Header */}
+      {leaderboardType === 'school' && selectedSchool && (
+        <View style={styles.schoolHeader}>
+          <TouchableOpacity 
+            style={styles.backButton}
+            onPress={() => setSelectedSchool(null)}
+          >
+            <Ionicons name="arrow-back" size={24} color="#fff" />
+          </TouchableOpacity>
+          <View style={styles.schoolHeaderInfo}>
+            <Text style={styles.schoolHeaderLogo}>{selectedSchool.logo}</Text>
+            <View>
+              <Text style={styles.schoolHeaderName}>{selectedSchool.name}</Text>
+              <Text style={styles.schoolHeaderSubtext}>
+                Top Contributors - {Math.round(selectedSchool.monthly_study_hours)}h this month
+              </Text>
             </View>
-          )}
-          
-          {!selectedSchool && schoolsData.length > 0 && (
-            <SchoolBarChart 
-              schools={schoolsData} 
-              onSchoolPress={handleSchoolPress}
-            />
-          )}
-        </>
+          </View>
+        </View>
       )}
       
-      {/* School Tab: Winner Banner + Bar Chart / Contributors List */}
-      {leaderboardType === 'school' && !selectedSchool && (
-        <>
-          {/* Monthly Winner Banner */}
-          {monthlyWinner && (
-            <View style={[styles.winnerBanner, { borderColor: monthlyWinner.colors.primary }]}>
-              <View style={styles.winnerContent}>
-                <View style={styles.winnerLeft}>
-                  <Ionicons name="trophy" size={32} color="#ffd700" />
-                  <View style={styles.winnerInfo}>
-                    <Text style={styles.winnerTitle}>CURRENT MONTH CHAMPION</Text>
-                    <View style={styles.winnerSchoolRow}>
-                      <Text style={styles.winnerLogo}>{monthlyWinner.logo}</Text>
-                      <Text style={styles.winnerName}>{monthlyWinner.name}</Text>
-                    </View>
-                  </View>
-                </View>
-                <View style={styles.winnerRight}>
-                  <Text style={[styles.winnerHours, { color: monthlyWinner.colors.primary }]}>
-                    {Math.round(monthlyWinner.monthly_study_hours)}h
-                  </Text>
-                  <Text style={styles.winnerLabel}>total</Text>
-                </View>
-              </View>
-            </View>
-          )}
-
-          {/* Bar Chart */}
-          {schoolsData.length > 0 && (
-            <SchoolBarChart 
-              schools={schoolsData} 
-              onSchoolPress={handleSchoolPress}
-            />
-          )}
-        </>
-      )}
-      
-      {/* Leaderboard List - Show for Global or School (both selected and unselected) */}
+      {/* Leaderboard List with Header Components for School Tab */}
       <FlatList
         data={users}
         renderItem={renderUser}
@@ -523,6 +475,46 @@ export default function LeaderboardScreen() {
         contentContainerStyle={styles.listContent}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#6366f1" />
+        }
+        ListHeaderComponent={
+          leaderboardType === 'school' && !selectedSchool ? (
+            <>
+              {/* Monthly Winner Banner */}
+              {monthlyWinner && (
+                <View style={[styles.winnerBanner, { borderColor: monthlyWinner.colors.primary }]}>
+                  <View style={styles.winnerContent}>
+                    <View style={styles.winnerLeft}>
+                      <Ionicons name="trophy" size={32} color="#ffd700" />
+                      <View style={styles.winnerInfo}>
+                        <Text style={styles.winnerTitle}>CURRENT MONTH CHAMPION</Text>
+                        <View style={styles.winnerSchoolRow}>
+                          <Text style={styles.winnerLogo}>{monthlyWinner.logo}</Text>
+                          <Text style={styles.winnerName}>{monthlyWinner.name}</Text>
+                        </View>
+                      </View>
+                    </View>
+                    <View style={styles.winnerRight}>
+                      <Text style={[styles.winnerHours, { color: monthlyWinner.colors.primary }]}>
+                        {Math.round(monthlyWinner.monthly_study_hours)}h
+                      </Text>
+                      <Text style={styles.winnerLabel}>total</Text>
+                    </View>
+                  </View>
+                </View>
+              )}
+
+              {/* Bar Chart */}
+              {schoolsData.length > 0 && (
+                <SchoolBarChart 
+                  schools={schoolsData} 
+                  onSchoolPress={handleSchoolPress}
+                />
+              )}
+              
+              {/* Section Title for Top Contributors */}
+              <Text style={styles.topContributorsTitle}>Top Contributors Per School</Text>
+            </>
+          ) : null
         }
         ListEmptyComponent={
           <View style={styles.emptyState}>

@@ -138,6 +138,14 @@ export default function LeaderboardScreen() {
   useEffect(() => {
     fetchLeaderboard();
     
+    // Auto-refresh every 30 seconds for school tab
+    let refreshInterval: NodeJS.Timeout;
+    if (leaderboardType === 'school' && !selectedSchool) {
+      refreshInterval = setInterval(() => {
+        fetchLeaderboard();
+      }, 30000); // 30 seconds
+    }
+    
     // Connect to WebSocket for real-time updates
     if (user) {
       socketService.connect(user.user_id);
@@ -170,9 +178,14 @@ export default function LeaderboardScreen() {
         socketService.off('study_ended', handleStudyEnded);
         socketService.off('leaderboard_update', handleStudyStarted);
         socketService.off('school_active_update', handleSchoolActiveUpdate);
+        if (refreshInterval) clearInterval(refreshInterval);
       };
     }
-  }, [fetchLeaderboard, user]);
+    
+    return () => {
+      if (refreshInterval) clearInterval(refreshInterval);
+    };
+  }, [fetchLeaderboard, user, leaderboardType, selectedSchool]);
 
   const onRefresh = async () => {
     setRefreshing(true);

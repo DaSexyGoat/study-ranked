@@ -137,10 +137,29 @@ export default function StudyScreen() {
   const [lockinHours, setLockinHours] = useState(2);
   const [isOnBreak, setIsOnBreak] = useState(false);
   const [breakTimeLeft, setBreakTimeLeft] = useState(0);
+  const [showFullscreen, setShowFullscreen] = useState(false);
   
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const appStateRef = useRef(AppState.currentState);
   const leftAppTimeRef = useRef<number | null>(null);
+
+  // Calculate progress for the border animation
+  const getProgress = () => {
+    if (studyMode === 'pomodoro' && !isOnBreak) {
+      return Math.min(elapsedTime / (pomodoroStudyMins * 60), 1);
+    } else if (studyMode === 'lockin') {
+      return Math.min(elapsedTime / (lockinHours * 3600), 1);
+    } else {
+      // Free mode: progress resets every hour
+      const hourProgress = (elapsedTime % 3600) / 3600;
+      return hourProgress;
+    }
+  };
+
+  const getBorderColor = () => {
+    if (isOnBreak) return '#10b981'; // Green for break
+    return colors.primary; // Primary color for studying
+  };
 
   // App state handling for punishment ad
   useEffect(() => {

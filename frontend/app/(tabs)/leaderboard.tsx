@@ -273,36 +273,104 @@ export default function LeaderboardScreen() {
     );
   };
 
+  const renderSchool = ({ item, index }: { item: any; index: number }) => (
+    <View style={[styles.schoolCard, item.is_monthly_winner && styles.winnerCard]}>
+      <View style={[styles.rankBadge, { backgroundColor: getRankColor(index) }]}>
+        <Text style={styles.rankText}>{index + 1}</Text>
+      </View>
+      <View style={styles.schoolInfo}>
+        <Text style={styles.schoolName}>{item.name}</Text>
+        <Text style={styles.schoolMembers}>{item.member_count} members</Text>
+      </View>
+      <View style={styles.schoolStats}>
+        <Text style={styles.schoolHours}>{Math.round(item.monthly_hours)}h</Text>
+        <Text style={styles.monthlyLabel}>this month</Text>
+      </View>
+      {item.is_monthly_winner && (
+        <View style={styles.crownBadge}>
+          <Ionicons name="trophy" size={20} color="#ffd700" />
+        </View>
+      )}
+    </View>
+  );
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
-        <Text style={styles.title}>Global Rankings</Text>
+        <Text style={styles.title}>Leaderboard</Text>
+      </View>
+
+      {/* Main Tabs - Global / School */}
+      <View style={styles.mainTabs}>
+        <TouchableOpacity
+          style={[styles.mainTab, leaderboardType === 'global' && styles.activeMainTab]}
+          onPress={() => setLeaderboardType('global')}
+        >
+          <Ionicons 
+            name="globe" 
+            size={18} 
+            color={leaderboardType === 'global' ? '#6366f1' : '#6b7280'} 
+          />
+          <Text style={[styles.mainTabText, leaderboardType === 'global' && styles.activeMainTabText]}>
+            Global
+          </Text>
+        </TouchableOpacity>
+        
+        <TouchableOpacity
+          style={[styles.mainTab, leaderboardType === 'school' && styles.activeMainTab]}
+          onPress={() => setLeaderboardType('school')}
+        >
+          <Ionicons 
+            name="school" 
+            size={18} 
+            color={leaderboardType === 'school' ? '#6366f1' : '#6b7280'} 
+          />
+          <Text style={[styles.mainTabText, leaderboardType === 'school' && styles.activeMainTabText]}>
+            School
+          </Text>
+        </TouchableOpacity>
       </View>
       
-      {/* Time Period Filters */}
-      <View style={styles.filterContainer}>
-        {(['day', 'week', 'month'] as TimePeriod[]).map((period) => (
-          <TouchableOpacity
-            key={period}
-            style={[
-              styles.filterButton,
-              timePeriod === period && styles.filterButtonActive,
-              timePeriod === period && { borderBottomColor: colors.primary }
-            ]}
-            onPress={() => setTimePeriod(period)}
-          >
-            <Text
+      {/* Time Period Filters - Only show for Global */}
+      {leaderboardType === 'global' && (
+        <View style={styles.filterContainer}>
+          {(['day', 'week', 'month'] as TimePeriod[]).map((period) => (
+            <TouchableOpacity
+              key={period}
               style={[
-                styles.filterText,
-                timePeriod === period && styles.filterTextActive,
-                timePeriod === period && { color: colors.primary }
+                styles.filterButton,
+                timePeriod === period && styles.filterButtonActive,
               ]}
+              onPress={() => setTimePeriod(period)}
             >
-              {period.charAt(0).toUpperCase() + period.slice(1)}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+              <Text
+                style={[
+                  styles.filterText,
+                  timePeriod === period && styles.filterTextActive,
+                  timePeriod === period && { color: colors.primary }
+                ]}
+              >
+                {period.charAt(0).toUpperCase() + period.slice(1)}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
+
+      {/* School Rankings Section - Only show for School tab */}
+      {leaderboardType === 'school' && schoolLeaderboard.length > 0 && (
+        <View style={styles.schoolSection}>
+          <Text style={styles.sectionTitle}>School Rankings</Text>
+          <FlatList
+            data={schoolLeaderboard.slice(0, 3)}
+            renderItem={renderSchool}
+            keyExtractor={(item) => item.school_id}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.schoolList}
+          />
+        </View>
+      )}
       
       {/* Leaderboard List */}
       <FlatList
@@ -311,7 +379,7 @@ export default function LeaderboardScreen() {
         keyExtractor={(item) => item.user_id}
         contentContainerStyle={styles.listContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#6366f1" />
         }
         ListEmptyComponent={
           <View style={styles.emptyState}>

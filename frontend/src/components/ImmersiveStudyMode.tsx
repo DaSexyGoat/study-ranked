@@ -209,7 +209,7 @@ export function ImmersiveStudyMode({
             </Animated.Text>
             
             {/* Subtle hint */}
-            <Text style={styles.hintText}>Hold screen to pause</Text>
+            <Text style={styles.hintText}>Tap screen to pause</Text>
           </View>
         </Animated.View>
       </GestureDetector>

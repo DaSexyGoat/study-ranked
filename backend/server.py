@@ -613,8 +613,21 @@ async def start_study_session(
         "user_id": current_user.user_id,
         "user_name": current_user.name,
         "session_start": start_time.isoformat(),
-        "music_listening": user_data.get("music_listening", False)
+        "music_listening": user_data.get("music_listening", False),
+        "school_id": user_data.get("school_id")
     }, room="global_leaderboard")
+    
+    # Emit school-specific update if user has a school
+    if user_data.get("school_id"):
+        # Get updated active count for the school
+        active_count = await db.users.count_documents({
+            "school_id": user_data["school_id"],
+            "is_studying": True
+        })
+        await sio.emit("school_active_update", {
+            "school_id": user_data["school_id"],
+            "active_count": active_count
+        }, room="school_leaderboard")
     
     # Return clean document without MongoDB ObjectId
     return {

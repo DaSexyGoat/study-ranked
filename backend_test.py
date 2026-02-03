@@ -29,51 +29,34 @@ class StudyRankedTester:
         user_id = f"user_test_{timestamp}"
         session_token = f"test_session_{timestamp}"
         
-        # Single MongoDB command to create both user and session
-        mongo_cmd = f"""
-mongosh --eval "
-use('test_database');
-db.users.insertOne({{
-  user_id: '{user_id}',
-  email: 'testuser{timestamp}@studyranked.com',
-  name: 'Test User {timestamp}',
-  picture: 'https://example.com/avatar.jpg',
-  avatar_config: null,
-  school_id: null,
-  school_name: null,
-  total_study_time: 0,
-  current_streak: 0,
-  longest_streak: 0,
-  rank_points: 0,
-  current_music: null,
-  current_subject: null,
-  milestones_achieved: [],
-  created_at: new Date()
-}});
-db.user_sessions.insertOne({{
-  user_id: '{user_id}',
-  session_token: '{session_token}',
-  expires_at: new Date(Date.now() + 7*24*60*60*1000),
-  created_at: new Date()
-}});
-print('Test user and session created successfully');
-" --quiet
-"""
-        
+        # Use the working approach from debug script
         try:
-            result = subprocess.run(mongo_cmd, shell=True, capture_output=True, text=True)
-            print(f"MongoDB command return code: {result.returncode}")
-            print(f"MongoDB stdout: {result.stdout}")
-            print(f"MongoDB stderr: {result.stderr}")
+            # Create user
+            user_cmd = f'mongosh --eval "use(\'test_database\'); db.users.insertOne({{user_id: \'{user_id}\', email: \'testuser{timestamp}@studyranked.com\', name: \'Test User {timestamp}\', picture: \'https://example.com/avatar.jpg\', avatar_config: null, school_id: null, school_name: null, total_study_time: 0, current_streak: 0, longest_streak: 0, rank_points: 0, current_music: null, current_subject: null, milestones_achieved: [], created_at: new Date()}}); print(\'User created\');" --quiet'
             
-            if result.returncode == 0:
+            # Create session
+            session_cmd = f'mongosh --eval "use(\'test_database\'); db.user_sessions.insertOne({{user_id: \'{user_id}\', session_token: \'{session_token}\', expires_at: new Date(Date.now() + 7*24*60*60*1000), created_at: new Date()}}); print(\'Session created\');" --quiet'
+            
+            user_result = subprocess.run(user_cmd, shell=True, capture_output=True, text=True)
+            session_result = subprocess.run(session_cmd, shell=True, capture_output=True, text=True)
+            
+            if user_result.returncode == 0 and session_result.returncode == 0:
                 self.user_id = user_id
                 self.session_token = session_token
                 print(f"✅ Test user created: {user_id}")
                 print(f"✅ Session token: {session_token}")
-                return True
+                
+                # Verify session was created
+                verify_cmd = f'mongosh --eval "use(\'test_database\'); db.user_sessions.find({{session_token: \'{session_token}\'}}).toArray();" --quiet'
+                verify_result = subprocess.run(verify_cmd, shell=True, capture_output=True, text=True)
+                if "session_token" in verify_result.stdout:
+                    print("✅ Session verified in database")
+                    return True
+                else:
+                    print("❌ Session not found in database")
+                    return False
             else:
-                print(f"❌ Failed to create test user: {result.stderr}")
+                print(f"❌ Failed to create test user: {user_result.stderr} {session_result.stderr}")
                 return False
         except Exception as e:
             print(f"❌ Error creating test user: {e}")

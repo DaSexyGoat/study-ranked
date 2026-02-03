@@ -308,70 +308,36 @@ export function ImmersiveStudyMode({
 
   // Render Timer View (Page 1)
   const renderTimerView = () => (
-    <View 
-      collapsable={false}
-      style={{
-        flex: 1,
-        width: SCREEN_WIDTH,
-        height: SCREEN_HEIGHT,
-        backgroundColor: '#000',
-        borderWidth: 5,
-        borderColor: '#00ff00',
-      }}>
-      {/* DEBUG: Hard-coded 50% red fill from bottom */}
+    <View style={{ flex: 1, backgroundColor: '#000' }}>
+      {/* Bottom-to-top fill - DEBUG: Hard-coded to 50% red */}
       <View 
         style={{
           position: 'absolute',
           left: 0,
           right: 0,
           bottom: 0,
-          height: SCREEN_HEIGHT * 0.5,
+          height: '50%',
           backgroundColor: '#ff0000',
-          opacity: 0.8,
-          zIndex: 100,
         }}
-        pointerEvents="none"
       />
-
-      {/* DEBUG LABEL */}
-      <View style={{ position: 'absolute', top: 40, left: 20, zIndex: 999 }} pointerEvents="none">
-        <Text style={{ color: '#00ff00', fontSize: 18, fontWeight: 'bold', backgroundColor: '#000' }}>
-          DEBUG: CLOCK VIEW ACTIVE
-        </Text>
-        <Text style={{ color: '#ffffff', fontSize: 14, backgroundColor: '#000' }}>
-          Screen: {SCREEN_WIDTH}x{SCREEN_HEIGHT}
-        </Text>
-        <Text style={{ color: '#ffff00', fontSize: 14, backgroundColor: '#000' }}>
-          Red height: {SCREEN_HEIGHT * 0.5}
-        </Text>
-        <Text style={{ color: '#ff00ff', fontSize: 14, backgroundColor: '#000' }}>
-          Test: COLLAPSABLE FALSE
-        </Text>
-      </View>
-
-      {/* Main content - centered */}
-      <View style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: 'rgba(0,255,0,0.3)',
-        zIndex: 50,
-      }}>
-        {/* Timer with glow */}
+      
+      {/* Centered timer content */}
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
         <GestureDetector gesture={tapGesture}>
-          <View style={styles.timerWrapper}>
+          <View>
             <Animated.Text style={[styles.timer, timerGlowStyle, { color: '#fff' }]}>
               {formatTime(elapsedTime)}
             </Animated.Text>
-            
-            {/* Subtle hint */}
             <Text style={styles.hintText}>Tap to pause • Swipe for rankings</Text>
           </View>
         </GestureDetector>
+      </View>
+      
+      {/* DEBUG LABEL */}
+      <View style={{ position: 'absolute', top: 40, left: 20 }}>
+        <Text style={{ color: '#00ff00', fontSize: 16, fontWeight: 'bold' }}>
+          REBUILT FROM SCRATCH
+        </Text>
       </View>
     </View>
   );

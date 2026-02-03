@@ -36,15 +36,18 @@ class StudyRankedTester:
         session_cmd = f"""mongosh --eval "use('test_database'); db.user_sessions.insertOne({{user_id: '{user_id}', session_token: '{session_token}', expires_at: new Date(Date.now() + 7*24*60*60*1000), created_at: new Date()}}); print('Session created');" --quiet"""
         
         try:
-            result = subprocess.run(mongo_cmd, shell=True, capture_output=True, text=True)
-            if result.returncode == 0:
+            # Create user first
+            user_result = subprocess.run(user_cmd, shell=True, capture_output=True, text=True)
+            session_result = subprocess.run(session_cmd, shell=True, capture_output=True, text=True)
+            
+            if user_result.returncode == 0 and session_result.returncode == 0:
                 self.user_id = user_id
                 self.session_token = session_token
                 print(f"✅ Test user created: {user_id}")
                 print(f"✅ Session token: {session_token}")
                 return True
             else:
-                print(f"❌ Failed to create test user: {result.stderr}")
+                print(f"❌ Failed to create test user: {user_result.stderr} {session_result.stderr}")
                 return False
         except Exception as e:
             print(f"❌ Error creating test user: {e}")

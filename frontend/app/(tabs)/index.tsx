@@ -148,7 +148,6 @@ export default function StudyScreen() {
   const [lockinHours, setLockinHours] = useState(2);
   const [isOnBreak, setIsOnBreak] = useState(false);
   const [breakTimeLeft, setBreakTimeLeft] = useState(0);
-  const [showImmersive, setShowImmersive] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
   
   // Enable music detection when studying

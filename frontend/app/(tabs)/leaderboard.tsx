@@ -97,11 +97,27 @@ export default function LeaderboardScreen() {
         const schoolsResponse = await api.get('/leaderboard/schools/monthly');
         setSchoolsData(schoolsResponse.data);
         
+        // Fetch monthly winner
+        try {
+          const winnerResponse = await api.get('/schools/winner');
+          setMonthlyWinner(winnerResponse.data);
+        } catch (err) {
+          setMonthlyWinner(null);
+        }
+        
         // If a school is selected, fetch its top contributors
         if (selectedSchool) {
           const response = await api.get(`/leaderboard/school/${selectedSchool.school_id}?period=month&limit=50`);
           setUsers(response.data);
         } else {
+          // No school selected - fetch top contributors for all schools
+          try {
+            const contributorsResponse = await api.get('/schools/top-contributors?limit_per_school=3');
+            setSchoolContributors(contributorsResponse.data);
+          } catch (err) {
+            console.error('Failed to fetch school contributors:', err);
+            setSchoolContributors([]);
+          }
           setUsers([]);
         }
         

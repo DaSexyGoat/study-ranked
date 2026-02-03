@@ -308,14 +308,16 @@ export function ImmersiveStudyMode({
 
   // Render Timer View (Page 1)
   const renderTimerView = () => (
-    <View style={{
-      flex: 1,
-      width: SCREEN_WIDTH,
-      height: SCREEN_HEIGHT,
-      backgroundColor: '#000',
-      borderWidth: 5,
-      borderColor: '#00ff00',
-    }}>
+    <View 
+      collapsable={false}
+      style={{
+        flex: 1,
+        width: SCREEN_WIDTH,
+        height: SCREEN_HEIGHT,
+        backgroundColor: '#000',
+        borderWidth: 5,
+        borderColor: '#00ff00',
+      }}>
       {/* DEBUG: Hard-coded 50% red fill from bottom */}
       <View 
         style={{
@@ -343,7 +345,7 @@ export function ImmersiveStudyMode({
           Red height: {SCREEN_HEIGHT * 0.5}
         </Text>
         <Text style={{ color: '#ff00ff', fontSize: 14, backgroundColor: '#000' }}>
-          Test: SIMPLIFIED LAYOUT
+          Test: COLLAPSABLE FALSE
         </Text>
       </View>
 

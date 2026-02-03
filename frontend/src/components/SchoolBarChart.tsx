@@ -303,6 +303,16 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 8,
     position: 'relative',
+    overflow: 'hidden',
+  },
+  glowOverlay: {
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+    shadowColor: '#fff',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.6,
+    shadowRadius: 15,
+    elevation: 8,
   },
   rankBadge: {
     position: 'absolute',

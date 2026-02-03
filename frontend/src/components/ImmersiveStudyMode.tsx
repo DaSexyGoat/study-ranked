@@ -253,7 +253,14 @@ export function ImmersiveStudyMode({
     };
   });
 
-  // Tap gesture for exit
+  // Dots opacity animation
+  const dotsStyle = useAnimatedStyle(() => {
+    return {
+      opacity: dotsOpacity.value,
+    };
+  });
+
+  // Tap gesture for exit - works on all screens
   const tapGesture = Gesture.Tap()
     .onEnd(() => {
       runOnJS(setShowExitDialog)(true);
@@ -264,6 +271,15 @@ export function ImmersiveStudyMode({
     const mins = Math.floor((seconds % 3600) / 60);
     const secs = seconds % 60;
     return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const formatHours = (seconds: number) => {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    if (hours > 0) {
+      return `${hours}h ${minutes}m`;
+    }
+    return `${minutes}m`;
   };
 
   const handleContinue = () => {

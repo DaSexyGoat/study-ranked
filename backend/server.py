@@ -478,8 +478,89 @@ async def get_schools_monthly_leaderboard():
 
 @api_router.get("/schools/winner")
 async def get_monthly_winner():
-    winner = await db.schools.find_one({"is_monthly_winner": True}, {"_id": 0})
-    return winner
+    """
+    Get the current month's winning school (most study hours this month)
+    """
+    # Get monthly rankings
+    start_time, end_time = get_est_time_range("month")
+    
+    # Get all schools with their monthly stats
+    schools = await db.schools.find({}, {"_id": 0}).to_list(100)
+    
+    if not schools:
+        return None
+    
+    # Calculate monthly study time for each school
+    school_stats = []
+    for school in schools:
+        pipeline = [
+            {
+                "$lookup": {
+                    "from": "users",
+                    "localField": "user_id",
+                    "foreignField": "user_id",
+                    "as": "user"
+                }
+            },
+            {
+                "$unwind": "$user"
+            },
+            {
+                "$match": {
+                    "user.school_id": school["school_id"],
+                    "start_time": {"$gte": start_time, "$lte": end_time},
+                    "completed": True
+                }
+            },
+            {
+                "$group": {
+                    "_id": None,
+                    "total_seconds": {"$sum": "$duration_seconds"}
+                }
+            }
+        ]
+        
+        monthly_stats = await db.study_sessions.aggregate(pipeline).to_list(1)
+        monthly_seconds = monthly_stats[0]["total_seconds"] if monthly_stats else 0
+        
+        school_stats.append({
+            **school,
+            "monthly_study_seconds": monthly_seconds,
+            "monthly_study_hours": monthly_seconds / 3600
+        })
+    
+    # Sort by monthly study time and get winner
+    school_stats.sort(key=lambda x: x["monthly_study_seconds"], reverse=True)
+    
+    if school_stats and school_stats[0]["monthly_study_seconds"] > 0:
+        return school_stats[0]
+    
+    return None
+
+@api_router.get("/schools/top-contributors")
+async def get_schools_top_contributors(limit_per_school: int = 3):
+    """
+    Get top contributors for each school, grouped by school ranking
+    Returns schools in order of total monthly study time, with top contributors for each
+    """
+    # Get schools ranked by monthly study time
+    schools_response = await get_schools_monthly_leaderboard()
+    
+    result = []
+    for school in schools_response:
+        # Get top contributors for this school (monthly)
+        top_users = await get_school_user_leaderboard(
+            school_id=school["school_id"], 
+            period="month", 
+            limit=limit_per_school
+        )
+        
+        result.append({
+            "school": school,
+            "top_contributors": top_users
+        })
+    
+    return result
 
 @api_router.post("/schools/seed-ontario")
 async def seed_ontario_universities():

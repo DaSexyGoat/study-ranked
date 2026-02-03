@@ -283,6 +283,14 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     backgroundColor: '#000',
   },
+  progressOverlayFullScreen: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    opacity: 0.2,
+    zIndex: 1,
+  },
   expandingCircle: {
     position: 'absolute',
     width: 280,
@@ -292,19 +300,13 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     top: '50%',
     marginTop: -140,
-    overflow: 'hidden',
-  },
-  progressOverlay: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    height: '100%',
-    opacity: 0.15,
+    zIndex: 2,
   },
   contentContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    zIndex: 3,
   },
   timerWrapper: {
     alignItems: 'center',

@@ -284,6 +284,19 @@ export function ImmersiveStudyMode({
     return `${minutes}m`;
   };
 
+  const formatDaysHoursMinutes = (seconds: number) => {
+    const days = Math.floor(seconds / 86400);
+    const hours = Math.floor((seconds % 86400) / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    
+    if (days > 0) {
+      return `${days}d ${hours}h ${minutes}m`;
+    } else if (hours > 0) {
+      return `${hours}h ${minutes}m`;
+    }
+    return `${minutes}m`;
+  };
+
   const handleContinue = () => {
     setShowExitDialog(false);
   };

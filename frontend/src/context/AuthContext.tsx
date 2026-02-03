@@ -92,7 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async () => {
     try {
       const redirectUrl = Platform.OS === 'web'
-        ? `${BACKEND_URL}/`
+        ? (typeof window !== 'undefined' ? window.location.origin + '/' : `${BACKEND_URL}/`)
         : Linking.createURL('/');
       
       const authUrl = `${AUTH_URL}/?redirect=${encodeURIComponent(redirectUrl)}`;

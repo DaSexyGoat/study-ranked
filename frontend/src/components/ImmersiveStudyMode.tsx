@@ -146,13 +146,6 @@ export function ImmersiveStudyMode({
     };
   });
 
-  // Exit dialog overlay style
-  const exitDialogStyle = useAnimatedStyle(() => {
-    return {
-      opacity: overlayOpacity.value * 0.7,
-    };
-  });
-
   // Celebration animation style
   const celebrationStyle = useAnimatedStyle(() => {
     return {

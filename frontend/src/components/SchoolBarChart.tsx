@@ -163,14 +163,6 @@ export const SchoolBarChart: React.FC<SchoolBarChartProps> = ({
   const topSchools = schools.slice(0, 3);
   const otherSchools = schools.slice(3);
 
-  const formatHours = (hours: number) => {
-    if (hours >= 1) {
-      return `${hours.toFixed(1)}h`;
-    }
-    const minutes = Math.round(hours * 60);
-    return `${minutes}m`;
-  };
-
   const renderBar = (school: SchoolData, index: number, isTopThree: boolean = false) => {
     const heightPercentage = (school.monthly_study_hours / maxHours) * 100;
     const barHeight = isTopThree ? Math.max(heightPercentage * 2.5, 30) : Math.max(heightPercentage * 2, 25);

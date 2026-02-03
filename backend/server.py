@@ -269,12 +269,18 @@ async def create_session(request: Request, response: Response):
             "avatar_config": None,
             "school_id": None,
             "school_name": None,
+            "country": None,
             "total_study_time": 0,
             "current_streak": 0,
             "longest_streak": 0,
             "rank_points": 0,
             "current_music": None,
             "current_subject": None,
+            "is_studying": False,
+            "music_listening": False,
+            "current_session_start": None,
+            "followers": [],
+            "following": [],
             "milestones_achieved": [],
             "created_at": datetime.now(timezone.utc)
         }

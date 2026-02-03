@@ -281,6 +281,7 @@ export default function StudyScreen() {
       setCurrentSession(null);
       setElapsedTime(0);
       setIsOnBreak(false);
+      setShowFullscreen(false); // Exit fullscreen mode
       
       if (response.data.new_milestones?.length > 0) {
         Alert.alert(

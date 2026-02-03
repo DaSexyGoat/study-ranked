@@ -422,8 +422,8 @@ export function ImmersiveStudyMode({
       Math.max(...schoolRankings.map(s => s.monthly_study_seconds || 0)) : 1;
     
     return (
-      <GestureDetector gesture={tapGesture}>
-        <View style={styles.pageContainer}>
+      <View style={styles.pageContainer}>
+        <GestureDetector gesture={tapGesture}>
           <View style={styles.rankingsContainer}>
             <Text style={styles.rankingsTitle}>School Rankings</Text>
             <Text style={styles.rankingsSubtitle}>Monthly Competition</Text>
@@ -495,8 +495,8 @@ export function ImmersiveStudyMode({
             
             <Text style={styles.swipeHint}>Swipe left to return to timer</Text>
           </View>
-        </View>
-      </GestureDetector>
+        </GestureDetector>
+      </View>
     );
   };
 

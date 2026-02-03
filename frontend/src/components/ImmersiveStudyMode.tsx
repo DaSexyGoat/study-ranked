@@ -528,7 +528,7 @@ export function ImmersiveStudyMode({
       presentationStyle="fullScreen"
       statusBarTranslucent
     >
-      <View style={styles.container}>
+      <View style={[styles.container, { borderWidth: 5, borderColor: '#ff00ff' }]}>
         <StatusBar hidden />
         
         {/* Platform-agnostic swipeable pager */}

@@ -343,91 +343,21 @@ export default function StudyScreen() {
     }
   };
 
-  // Fullscreen Timer View
-  if (showFullscreen && isStudying) {
-    return (
-      <View style={[styles.fullscreenContainer, { backgroundColor: colors.background }]}>
-        <StatusBar hidden />
-        <ProgressBorder progress={getProgress()} color={getBorderColor()} />
-        
-        <View style={styles.fullscreenContent}>
-          {/* Header with minimize button */}
-          <View style={styles.fullscreenHeader}>
-            <TouchableOpacity
-              style={styles.minimizeButton}
-              onPress={() => setShowFullscreen(false)}
-            >
-              <Ionicons name="chevron-down" size={24} color="#666" />
-            </TouchableOpacity>
-            <Text style={[styles.fullscreenMode, { color: '#666' }]}>
-              {studyMode === 'free' ? 'Free Study' : studyMode === 'pomodoro' ? 'Pomodoro' : 'Lock In Mode'}
-            </Text>
-            <View style={{ width: 24 }} />
-          </View>
-
-          {/* Main Timer - Very Prominent */}
-          <View style={styles.fullscreenTimerWrapper}>
-            {isOnBreak && (
-              <View style={styles.fullscreenBreakBadge}>
-                <Ionicons name="cafe" size={24} color="#10b981" />
-                <Text style={styles.fullscreenBreakText}>Break Time</Text>
-              </View>
-            )}
-            
-            <Text style={[styles.fullscreenTimer, { color: isOnBreak ? '#10b981' : colors.primary }]}>
-              {formatTime(isOnBreak ? breakTimeLeft : elapsedTime)}
-            </Text>
-
-            {/* Progress indicator text */}
-            <View style={styles.progressIndicator}>
-              {studyMode === 'pomodoro' && !isOnBreak && (
-                <Text style={styles.progressText}>
-                  {Math.round(getProgress() * 100)}% Complete
-                </Text>
-              )}
-              {studyMode === 'lockin' && (
-                <Text style={styles.progressText}>
-                  {Math.round(getProgress() * 100)}% of {lockinHours}h session
-                </Text>
-              )}
-              {studyMode === 'free' && (
-                <Text style={styles.progressText}>
-                  Hour {Math.floor(elapsedTime / 3600) + 1}
-                </Text>
-              )}
-            </View>
-
-            {/* Subject and Music info */}
-            <View style={styles.fullscreenInfo}>
-              {currentSubject && (
-                <View style={styles.fullscreenInfoRow}>
-                  <Ionicons name="book" size={18} color="#666" />
-                  <Text style={styles.fullscreenInfoText}>{currentSubject}</Text>
-                </View>
-              )}
-              {currentMusic && (
-                <View style={styles.fullscreenInfoRow}>
-                  <Ionicons name="musical-notes" size={18} color="#666" />
-                  <Text style={styles.fullscreenInfoText}>{currentMusic}</Text>
-                </View>
-              )}
-            </View>
-          </View>
-
-          {/* End Session Button - Less Prominent */}
-          <TouchableOpacity
-            style={styles.fullscreenEndButton}
-            onPress={endSession}
-          >
-            <Text style={styles.fullscreenEndText}>End Session</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    );
-  }
-
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <>
+      {/* Immersive Study Mode */}
+      <ImmersiveStudyMode
+        isVisible={showImmersive && isStudying && !isOnBreak}
+        elapsedTime={elapsedTime}
+        totalTime={getTotalTime()}
+        accentColor={colors.primary}
+        studyMode={studyMode}
+        onExit={endSession}
+        onComplete={handleStudyCompletion}
+      />
+
+      {/* Main Study Screen */}
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
           <Text style={[styles.greeting, { color: colors.text }]}>Hello, {user?.name?.split(' ')[0] || 'Student'}!</Text>

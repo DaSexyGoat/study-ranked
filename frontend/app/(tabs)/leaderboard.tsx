@@ -43,6 +43,20 @@ interface LeaderUser {
   following?: string[];
 }
 
+interface SchoolData {
+  school_id: string;
+  name: string;
+  colors: {
+    primary: string;
+    secondary: string;
+  };
+  logo: string;
+  monthly_study_seconds: number;
+  monthly_study_hours: number;
+  active_students_count: number;
+  member_count: number;
+}
+
 export default function LeaderboardScreen() {
   const { user } = useAuth();
   const { colors } = useTheme();

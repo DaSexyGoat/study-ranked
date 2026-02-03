@@ -309,7 +309,9 @@ export function ImmersiveStudyMode({
   // Render Timer View (Page 1)
   const renderTimerView = () => (
     <View style={{
-      ...StyleSheet.absoluteFillObject,
+      flex: 1,
+      width: SCREEN_WIDTH,
+      height: SCREEN_HEIGHT,
       backgroundColor: '#000',
       borderWidth: 5,
       borderColor: '#00ff00',
@@ -324,14 +326,8 @@ export function ImmersiveStudyMode({
           height: SCREEN_HEIGHT * 0.5,
           backgroundColor: '#ff0000',
           opacity: 0.8,
-          zIndex: 1,
+          zIndex: 100,
         }}
-        pointerEvents="none"
-      />
-      
-      {/* Background circle expansion */}
-      <Animated.View 
-        style={[styles.expandingCircle, circleStyle]} 
         pointerEvents="none"
       />
 
@@ -346,22 +342,25 @@ export function ImmersiveStudyMode({
         <Text style={{ color: '#ffff00', fontSize: 14, backgroundColor: '#000' }}>
           Red height: {SCREEN_HEIGHT * 0.5}
         </Text>
+        <Text style={{ color: '#ff00ff', fontSize: 14, backgroundColor: '#000' }}>
+          Test: SIMPLIFIED LAYOUT
+        </Text>
       </View>
 
       {/* Main content - centered */}
-      <GestureDetector gesture={tapGesture}>
-        <View style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          justifyContent: 'center',
-          alignItems: 'center',
-          backgroundColor: 'rgba(0,255,0,0.2)',
-          zIndex: 3,
-        }}>
-          {/* Timer with glow */}
+      <View style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: 'rgba(0,255,0,0.3)',
+        zIndex: 50,
+      }}>
+        {/* Timer with glow */}
+        <GestureDetector gesture={tapGesture}>
           <View style={styles.timerWrapper}>
             <Animated.Text style={[styles.timer, timerGlowStyle, { color: '#fff' }]}>
               {formatTime(elapsedTime)}
@@ -370,8 +369,8 @@ export function ImmersiveStudyMode({
             {/* Subtle hint */}
             <Text style={styles.hintText}>Tap to pause • Swipe for rankings</Text>
           </View>
-        </View>
-      </GestureDetector>
+        </GestureDetector>
+      </View>
     </View>
   );
 

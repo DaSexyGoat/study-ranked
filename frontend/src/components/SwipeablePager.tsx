@@ -32,18 +32,41 @@ export function SwipeablePager({ children, onPageSelected, initialPage = 0 }: Sw
     );
   }
 
-  // For native platforms, use PagerView
-  const PagerView = require('react-native-pager-view').default;
-  
-  return (
-    <PagerView
-      style={{ flex: 1 }}
-      initialPage={initialPage}
-      onPageSelected={(e: any) => {
-        onPageSelected(e.nativeEvent.position);
-      }}
-    >
-      {children}
-    </PagerView>
-  );
+  // For native platforms, dynamically require PagerView
+  // This prevents web from trying to import native modules
+  try {
+    const PagerView = require('react-native-pager-view').default;
+    
+    return (
+      <PagerView
+        style={{ flex: 1 }}
+        initialPage={initialPage}
+        onPageSelected={(e: any) => {
+          onPageSelected(e.nativeEvent.position);
+        }}
+      >
+        {children}
+      </PagerView>
+    );
+  } catch (error) {
+    // Fallback to ScrollView if PagerView fails to load
+    return (
+      <ScrollView
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        onMomentumScrollEnd={(e) => {
+          const page = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
+          onPageSelected(page);
+        }}
+        style={{ flex: 1 }}
+      >
+        {children.map((child, index) => (
+          <View key={index} style={{ width: SCREEN_WIDTH }}>
+            {child}
+          </View>
+        ))}
+      </ScrollView>
+    );
+  }
 }

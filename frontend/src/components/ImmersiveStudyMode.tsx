@@ -309,9 +309,9 @@ export function ImmersiveStudyMode({
   // Render Timer View (Page 1)
   const renderTimerView = () => (
     <View style={styles.pageContainer}>
-      {/* Apple charging-style bottom-to-top fill */}
+      {/* Left-to-right background fill */}
       <Animated.View 
-        style={[styles.progressFillBottomToTop, progressBarStyle]} 
+        style={[styles.progressFillLeftToRight, progressBarStyle]} 
         pointerEvents="none"
       />
       

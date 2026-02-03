@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Study Ranked - A mobile app for tracking study time with live leaderboards, social features (notes sharing, Q&A), study groups with Pomodoro/Lock In modes, school competitions, custom avatars, and ad punishment for leaving app early"
+user_problem_statement: "Study Ranked - A mobile app for tracking study time with live leaderboards, social features (notes sharing, Q&A), study groups with Pomodoro/Lock In modes, school competitions, custom avatars, and ad punishment for leaving app early. Enhanced Global Rankings with time filters (day/week/month), country flags, live timers, music detection, follow/message system, and relative progress bars."
 
 backend:
   - task: "Auth - Google OAuth session management"

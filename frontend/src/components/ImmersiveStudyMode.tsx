@@ -374,14 +374,6 @@ export function ImmersiveStudyMode({
       </GestureDetector>
     </View>
   );
-            
-            {/* Subtle hint */}
-            <Text style={styles.hintText}>Tap to pause • Swipe for rankings</Text>
-          </View>
-        </View>
-      </GestureDetector>
-    </View>
-  );
 
   // Render Personal Rankings View (Page 2)
   const renderPersonalRankingsView = () => {

@@ -209,7 +209,7 @@ export function ImmersiveStudyMode({
 
       {/* Main content - wrap everything in GestureDetector */}
       <GestureDetector gesture={longPressGesture}>
-        <View style={styles.contentContainer}>
+        <Animated.View style={styles.contentContainer}>
           {/* Timer with glow */}
           <View style={styles.timerWrapper}>
             <Animated.Text style={[styles.timer, timerGlowStyle, { color: '#fff' }]}>

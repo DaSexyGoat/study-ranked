@@ -306,7 +306,7 @@ export default function StudyScreen() {
       setCurrentSession(null);
       setElapsedTime(0);
       setIsOnBreak(false);
-      setShowFullscreen(false); // Exit fullscreen mode
+      setShowImmersive(false); // Exit immersive mode
       
       if (response.data.new_milestones?.length > 0) {
         Alert.alert(
@@ -317,6 +317,15 @@ export default function StudyScreen() {
     } catch (error) {
       Alert.alert('Error', 'Failed to end session');
     }
+  };
+
+  const handleStudyCompletion = () => {
+    // Automatically end the session when time is up
+    setShowCelebration(true);
+    setTimeout(() => {
+      endSession();
+      setShowCelebration(false);
+    }, 3000);
   };
 
   const formatTime = (seconds: number) => {

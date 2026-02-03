@@ -161,17 +161,10 @@ export function ImmersiveStudyMode({
     };
   });
 
-  // Long press gesture for exit
-  const longPressGesture = Gesture.LongPress()
-    .minDuration(800)
-    .onStart(() => {
-      runOnJS(setShowExitDialog)(true);
-      overlayOpacity.value = withTiming(0.3, { duration: 300 });
-    })
+  // Tap gesture for exit
+  const tapGesture = Gesture.Tap()
     .onEnd(() => {
-      if (!showExitDialog) {
-        overlayOpacity.value = withTiming(1, { duration: 300 });
-      }
+      runOnJS(setShowExitDialog)(true);
     });
 
   const formatTime = (seconds: number) => {

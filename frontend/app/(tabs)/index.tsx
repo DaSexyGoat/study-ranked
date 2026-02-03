@@ -463,6 +463,14 @@ export default function StudyScreen() {
           </View>
         ) : (
           <View style={styles.controls}>
+            <TouchableOpacity
+              style={[styles.fullscreenToggle, { backgroundColor: colors.primary }]}
+              onPress={() => setShowFullscreen(true)}
+            >
+              <Ionicons name="expand" size={24} color="#fff" />
+              <Text style={styles.fullscreenToggleText}>Fullscreen Focus Mode</Text>
+            </TouchableOpacity>
+
             <View style={styles.activeInfo}>
               {currentMusic && (
                 <View style={styles.infoRow}>

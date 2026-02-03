@@ -520,6 +520,7 @@ async def get_groups(current_user: User = Depends(require_auth)):
 @api_router.post("/groups")
 async def create_group(group: GroupCreate, current_user: User = Depends(require_auth)):
     group_id = f"group_{uuid.uuid4().hex[:8]}"
+    created_at = datetime.now(timezone.utc)
     group_doc = {
         "group_id": group_id,
         "name": group.name,
@@ -531,10 +532,24 @@ async def create_group(group: GroupCreate, current_user: User = Depends(require_
         "lockin_hours": group.lockin_hours,
         "is_active_session": False,
         "session_start_time": None,
-        "created_at": datetime.now(timezone.utc)
+        "created_at": created_at
     }
     await db.groups.insert_one(group_doc)
-    return group_doc
+    
+    # Return clean document without MongoDB ObjectId
+    return {
+        "group_id": group_id,
+        "name": group.name,
+        "creator_id": current_user.user_id,
+        "members": [current_user.user_id],
+        "study_mode": group.study_mode,
+        "pomodoro_study_mins": group.pomodoro_study_mins,
+        "pomodoro_break_mins": group.pomodoro_break_mins,
+        "lockin_hours": group.lockin_hours,
+        "is_active_session": False,
+        "session_start_time": None,
+        "created_at": created_at
+    }
 
 @api_router.post("/groups/{group_id}/join")
 async def join_group(group_id: str, current_user: User = Depends(require_auth)):

@@ -85,24 +85,6 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="social"
-        options={{
-          title: 'Social',
-          tabBarIcon: ({ color, focused }) => (
-            <AnimatedTabBarIcon name="chatbubbles" color={color} focused={focused} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="groups"
-        options={{
-          title: 'Groups',
-          tabBarIcon: ({ color, focused }) => (
-            <AnimatedTabBarIcon name="people" color={color} focused={focused} />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="profile"
         options={{
           title: 'Profile',

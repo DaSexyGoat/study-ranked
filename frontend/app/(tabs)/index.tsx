@@ -30,6 +30,96 @@ interface StudySession {
   duration_seconds: number;
 }
 
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+
+// Progress Border Component
+function ProgressBorder({ progress, color }: { progress: number; color: string }) {
+  const borderThickness = 8;
+  const perimeter = 2 * (SCREEN_WIDTH + SCREEN_HEIGHT);
+  const progressLength = perimeter * progress;
+
+  const renderBorder = () => {
+    const segments: React.ReactNode[] = [];
+    let remainingLength = progressLength;
+
+    // Top border
+    if (remainingLength > 0) {
+      const topLength = Math.min(remainingLength, SCREEN_WIDTH);
+      segments.push(
+        <Rect
+          key="top"
+          x={0}
+          y={0}
+          width={topLength}
+          height={borderThickness}
+          fill={color}
+        />
+      );
+      remainingLength -= topLength;
+    }
+
+    // Right border
+    if (remainingLength > 0) {
+      const rightLength = Math.min(remainingLength, SCREEN_HEIGHT);
+      segments.push(
+        <Rect
+          key="right"
+          x={SCREEN_WIDTH - borderThickness}
+          y={0}
+          width={borderThickness}
+          height={rightLength}
+          fill={color}
+        />
+      );
+      remainingLength -= rightLength;
+    }
+
+    // Bottom border
+    if (remainingLength > 0) {
+      const bottomLength = Math.min(remainingLength, SCREEN_WIDTH);
+      segments.push(
+        <Rect
+          key="bottom"
+          x={SCREEN_WIDTH - bottomLength}
+          y={SCREEN_HEIGHT - borderThickness}
+          width={bottomLength}
+          height={borderThickness}
+          fill={color}
+        />
+      );
+      remainingLength -= bottomLength;
+    }
+
+    // Left border
+    if (remainingLength > 0) {
+      const leftLength = Math.min(remainingLength, SCREEN_HEIGHT);
+      segments.push(
+        <Rect
+          key="left"
+          x={0}
+          y={SCREEN_HEIGHT - leftLength}
+          width={borderThickness}
+          height={leftLength}
+          fill={color}
+        />
+      );
+    }
+
+    return segments;
+  };
+
+  return (
+    <Svg
+      style={StyleSheet.absoluteFill}
+      width={SCREEN_WIDTH}
+      height={SCREEN_HEIGHT}
+      pointerEvents="none"
+    >
+      {renderBorder()}
+    </Svg>
+  );
+}
+
 export default function StudyScreen() {
   const { user } = useAuth();
   const { colors } = useTheme();

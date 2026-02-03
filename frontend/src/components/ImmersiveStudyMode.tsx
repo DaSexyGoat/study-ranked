@@ -274,6 +274,7 @@ export function ImmersiveStudyMode({
         </Animated.View>
       )}
     </View>
+    </Modal>
   );
 }
 

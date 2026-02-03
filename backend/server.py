@@ -1048,12 +1048,50 @@ async def get_global_leaderboard(period: str = "all", limit: int = 50):
         return users
 
 @api_router.get("/leaderboard/school/{school_id}")
-async def get_school_user_leaderboard(school_id: str, limit: int = 50):
-    users = await db.users.find(
-        {"school_id": school_id},
-        {"_id": 0}
-    ).sort("rank_points", -1).to_list(limit)
-    return users
+async def get_school_user_leaderboard(school_id: str, period: str = "month", limit: int = 50):
+    """
+    Get top contributors (users) for a specific school
+    period: "month" (default), "week", "day", or "all"
+    """
+    start_time, end_time = get_est_time_range(period)
+    
+    if start_time and end_time:
+        # Get study time for the period from study_sessions
+        pipeline = [
+            {
+                "$match": {
+                    "start_time": {"$gte": start_time, "$lte": end_time},
+                    "completed": True
+                }
+            },
+            {
+                "$group": {
+                    "_id": "$user_id",
+                    "period_study_time": {"$sum": "$duration_seconds"}
+                }
+            }
+        ]
+        
+        period_stats = await db.study_sessions.aggregate(pipeline).to_list(None)
+        period_map = {stat["_id"]: stat["period_study_time"] for stat in period_stats}
+        
+        # Get users from this school
+        users = await db.users.find({"school_id": school_id}, {"_id": 0}).to_list(None)
+        for user in users:
+            user["period_study_time"] = period_map.get(user["user_id"], 0)
+        
+        # Sort by period study time
+        users.sort(key=lambda x: x["period_study_time"], reverse=True)
+        return users[:limit]
+    else:
+        # All-time by rank points
+        users = await db.users.find(
+            {"school_id": school_id},
+            {"_id": 0}
+        ).sort("rank_points", -1).to_list(limit)
+        for user in users:
+            user["period_study_time"] = user["total_study_time"]
+        return users
 
 @api_router.get("/leaderboard/study-time")
 async def get_study_time_leaderboard(limit: int = 50):

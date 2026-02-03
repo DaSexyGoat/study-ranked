@@ -197,6 +197,12 @@ export default function LeaderboardScreen() {
     setMessageModal(true);
   };
 
+  const handleSchoolPress = (school: SchoolData) => {
+    setSelectedSchool(school);
+    // The fetchLeaderboard will automatically fetch the school's top contributors
+    // when selectedSchool changes
+  };
+
   const sendMessage = async () => {
     if (!messageText.trim() || !selectedUser) return;
     

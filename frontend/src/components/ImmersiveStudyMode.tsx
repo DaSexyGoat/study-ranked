@@ -430,8 +430,8 @@ export function ImmersiveStudyMode({
               <View style={styles.barChartContainer}>
                 {schoolRankings.map((school, index) => {
                   const studyTime = school.monthly_study_seconds || 0;
-                  const barHeight = maxStudyTime > 0 ? (studyTime / maxStudyTime) * 180 : 0;
-                  const minBarHeight = 30;
+                  const barHeight = maxStudyTime > 0 ? (studyTime / maxStudyTime) * 250 : 0;
+                  const minBarHeight = 40;
                   const finalBarHeight = Math.max(barHeight, minBarHeight);
                   
                   return (

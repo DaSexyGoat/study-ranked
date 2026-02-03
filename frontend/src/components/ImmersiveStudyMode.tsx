@@ -308,16 +308,16 @@ export function ImmersiveStudyMode({
 
   // Render Timer View (Page 1)
   const renderTimerView = () => (
-    <View style={styles.pageContainer}>
-      {/* Full-screen progress bar overlay (left-to-right fill) - only on timer view */}
-      <Animated.View style={[styles.progressOverlayFullScreen, progressBarStyle]} />
-      
-      {/* Background circle expansion */}
-      <Animated.View style={[styles.expandingCircle, circleStyle]} />
+    <GestureDetector gesture={tapGesture}>
+      <View style={styles.pageContainer}>
+        {/* Full-screen progress bar overlay (left-to-right fill) - only on timer view */}
+        <Animated.View style={[styles.progressOverlayFullScreen, progressBarStyle]} />
+        
+        {/* Background circle expansion */}
+        <Animated.View style={[styles.expandingCircle, circleStyle]} />
 
-      {/* Main content - wrap in GestureDetector */}
-      <GestureDetector gesture={tapGesture}>
-        <Animated.View style={styles.contentContainer}>
+        {/* Main content - centered */}
+        <View style={styles.timerContentContainer}>
           {/* Timer with glow */}
           <View style={styles.timerWrapper}>
             <Animated.Text style={[styles.timer, timerGlowStyle, { color: '#fff' }]}>
@@ -327,9 +327,9 @@ export function ImmersiveStudyMode({
             {/* Subtle hint */}
             <Text style={styles.hintText}>Tap to pause • Swipe for rankings</Text>
           </View>
-        </Animated.View>
-      </GestureDetector>
-    </View>
+        </View>
+      </View>
+    </GestureDetector>
   );
 
   // Render Personal Rankings View (Page 2)

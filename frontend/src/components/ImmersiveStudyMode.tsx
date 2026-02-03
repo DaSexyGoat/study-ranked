@@ -68,6 +68,88 @@ export function ImmersiveStudyMode({
   const celebrationScale = useSharedValue(0);
   const dotsOpacity = useSharedValue(0);
 
+  // Fetch rankings data
+  const fetchRankings = async () => {
+    if (!isVisible || loadingRankings) return;
+    
+    setLoadingRankings(true);
+    try {
+      // Fetch personal rankings (global leaderboard)
+      const globalResponse = await api.get('/leaderboard/global', {
+        params: { period: 'month', limit: 100 }
+      });
+      
+      const globalUsers = globalResponse.data;
+      const currentUserIndex = globalUsers.findIndex((u: any) => u.user_id === userId);
+      
+      // Get user above, current user, and user below
+      const personalData = [];
+      if (currentUserIndex > 0) {
+        personalData.push({ ...globalUsers[currentUserIndex - 1], rank: currentUserIndex });
+      }
+      personalData.push({ ...globalUsers[currentUserIndex], rank: currentUserIndex + 1, isCurrentUser: true });
+      if (currentUserIndex < globalUsers.length - 1) {
+        personalData.push({ ...globalUsers[currentUserIndex + 1], rank: currentUserIndex + 2 });
+      }
+      
+      setPersonalRankings(personalData);
+      
+      // Fetch school rankings if user has a school
+      if (userSchoolId) {
+        const schoolResponse = await api.get('/leaderboard/schools/monthly');
+        const schools = schoolResponse.data;
+        const currentSchoolIndex = schools.findIndex((s: any) => s.school_id === userSchoolId);
+        
+        // Get school above, current school, and school below
+        const schoolData = [];
+        if (currentSchoolIndex > 0) {
+          schoolData.push({ ...schools[currentSchoolIndex - 1], rank: currentSchoolIndex });
+        }
+        schoolData.push({ ...schools[currentSchoolIndex], rank: currentSchoolIndex + 1, isCurrentSchool: true });
+        if (currentSchoolIndex < schools.length - 1) {
+          schoolData.push({ ...schools[currentSchoolIndex + 1], rank: currentSchoolIndex + 2 });
+        }
+        
+        setSchoolRankings(schoolData);
+      }
+    } catch (error) {
+      console.error('Failed to fetch rankings:', error);
+    } finally {
+      setLoadingRankings(false);
+    }
+  };
+
+  // Show/hide dots with timeout
+  const handlePageSwipe = () => {
+    setShowDots(true);
+    dotsOpacity.value = withTiming(1, { duration: 200 });
+    
+    // Clear existing timeout
+    if (dotsTimeoutRef.current) {
+      clearTimeout(dotsTimeoutRef.current);
+    }
+    
+    // Hide dots after 3 seconds of inactivity
+    dotsTimeoutRef.current = setTimeout(() => {
+      dotsOpacity.value = withTiming(0, { duration: 400 }, () => {
+        runOnJS(setShowDots)(false);
+      });
+    }, 3000);
+  };
+
+  // Fetch rankings on mount and every minute for real-time updates
+  useEffect(() => {
+    if (isVisible) {
+      fetchRankings();
+      
+      const interval = setInterval(() => {
+        fetchRankings();
+      }, 60000); // Update every minute
+      
+      return () => clearInterval(interval);
+    }
+  }, [isVisible, userId, userSchoolId]);
+
   // Calculate progress (0 to 1)
   const getProgress = () => {
     if (!totalTime) {

@@ -214,7 +214,7 @@ export function ImmersiveStudyMode({
         animationType="fade"
         onRequestClose={handleContinue}
       >
-        <Animated.View style={[styles.dialogOverlay, exitDialogStyle]}>
+        <View style={styles.dialogOverlay}>
           <View style={styles.dialogContent}>
             <Ionicons name="warning-outline" size={60} color="#f59e0b" />
             <Text style={styles.dialogTitle}>Are you sure you want to quit?</Text>

@@ -21,6 +21,7 @@ import { api } from '../../src/services/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Svg, { Rect } from 'react-native-svg';
 import { useMusicDetection } from '../../src/hooks/useMusicDetection';
+import { ImmersiveStudyMode } from '../../src/components/ImmersiveStudyMode';
 
 type StudyMode = 'free' | 'pomodoro' | 'lockin';
 

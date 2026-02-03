@@ -459,26 +459,68 @@ export default function LeaderboardScreen() {
         </>
       )}
       
-      {/* Leaderboard List */}
-      <FlatList
-        data={users}
-        renderItem={renderUser}
-        keyExtractor={(item) => item.user_id}
-        contentContainerStyle={styles.listContent}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#6366f1" />
-        }
-        ListEmptyComponent={
-          <View style={styles.emptyState}>
-            <Ionicons name="trophy-outline" size={64} color="#9ca3af" />
-            <Text style={styles.emptyText}>
-              {leaderboardType === 'school' && !selectedSchool 
-                ? 'Tap a school to view top contributors' 
-                : 'No rankings yet'}
-            </Text>
-          </View>
-        }
-      />
+      {/* School Tab: Winner Banner + Bar Chart / Contributors List */}
+      {leaderboardType === 'school' && !selectedSchool && (
+        <>
+          {/* Monthly Winner Banner */}
+          {monthlyWinner && (
+            <View style={[styles.winnerBanner, { borderColor: monthlyWinner.colors.primary }]}>
+              <View style={styles.winnerContent}>
+                <View style={styles.winnerLeft}>
+                  <Ionicons name="trophy" size={32} color="#ffd700" />
+                  <View style={styles.winnerInfo}>
+                    <Text style={styles.winnerTitle}>CURRENT MONTH CHAMPION</Text>
+                    <View style={styles.winnerSchoolRow}>
+                      <Text style={styles.winnerLogo}>{monthlyWinner.logo}</Text>
+                      <Text style={styles.winnerName}>{monthlyWinner.name}</Text>
+                    </View>
+                  </View>
+                </View>
+                <View style={styles.winnerRight}>
+                  <Text style={[styles.winnerHours, { color: monthlyWinner.colors.primary }]}>
+                    {Math.round(monthlyWinner.monthly_study_hours)}h
+                  </Text>
+                  <Text style={styles.winnerLabel}>total</Text>
+                </View>
+              </View>
+            </View>
+          )}
+
+          {/* Bar Chart */}
+          {schoolsData.length > 0 && (
+            <SchoolBarChart 
+              schools={schoolsData} 
+              onSchoolPress={handleSchoolPress}
+            />
+          )}
+
+          {/* Top Contributors Per School */}
+          {schoolContributors.length > 0 && (
+            <ScrollView style={styles.contributorsScroll}>
+              <SchoolContributorsList data={schoolContributors} />
+            </ScrollView>
+          )}
+        </>
+      )}
+      
+      {/* Leaderboard List - Only show for Global or when a school is selected */}
+      {(leaderboardType === 'global' || (leaderboardType === 'school' && selectedSchool)) && (
+        <FlatList
+          data={users}
+          renderItem={renderUser}
+          keyExtractor={(item) => item.user_id}
+          contentContainerStyle={styles.listContent}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#6366f1" />
+          }
+          ListEmptyComponent={
+            <View style={styles.emptyState}>
+              <Ionicons name="trophy-outline" size={64} color="#9ca3af" />
+              <Text style={styles.emptyText}>No rankings yet</Text>
+            </View>
+          }
+        />
+      )}
       
       {/* Message Modal */}
       <Modal

@@ -149,6 +149,9 @@ export default function StudyScreen() {
   const [breakTimeLeft, setBreakTimeLeft] = useState(0);
   const [showFullscreen, setShowFullscreen] = useState(false);
   
+  // Enable music detection when studying
+  const { isMusicPlaying } = useMusicDetection(isStudying);
+  
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const appStateRef = useRef(AppState.currentState);
   const leftAppTimeRef = useRef<number | null>(null);

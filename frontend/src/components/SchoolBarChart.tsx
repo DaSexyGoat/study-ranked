@@ -47,6 +47,7 @@ export const SchoolBarChart: React.FC<SchoolBarChartProps> = ({ schools, onSchoo
   const renderBar = (school: SchoolData, index: number, isTopThree: boolean = false) => {
     const heightPercentage = (school.monthly_study_hours / maxHours) * 100;
     const barHeight = isTopThree ? Math.max(heightPercentage * 2.5, 30) : Math.max(heightPercentage * 2, 25);
+    const maxBarHeight = 250; // Fixed maximum height for container
     
     return (
       <TouchableOpacity 
@@ -58,8 +59,8 @@ export const SchoolBarChart: React.FC<SchoolBarChartProps> = ({ schools, onSchoo
         onPress={() => onSchoolPress(school)}
         activeOpacity={0.7}
       >
-        {/* Bar with school color */}
-        <View style={styles.barWrapper}>
+        {/* Fixed height container with bars aligned to bottom */}
+        <View style={[styles.barWrapper, { height: maxBarHeight }]}>
           <View 
             style={[
               styles.bar,
@@ -85,11 +86,13 @@ export const SchoolBarChart: React.FC<SchoolBarChartProps> = ({ schools, onSchoo
           </View>
         </View>
         
-        {/* School Logo (Emoji) */}
+        {/* School Crest/Logo (PNG Image on top of bar) */}
         <View style={styles.logoContainer}>
-          <Text style={[styles.logo, isTopThree && styles.topLogo]}>
-            {school.logo}
-          </Text>
+          <Image
+            source={{ uri: school.logo }}
+            style={[styles.logoImage, isTopThree && styles.topLogoImage]}
+            resizeMode="contain"
+          />
         </View>
         
         {/* School Name */}

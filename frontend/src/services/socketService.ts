@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 
 const backendUrl = Constants.expoConfig?.extra?.EXPO_PUBLIC_API_URL || 
                    process.env.EXPO_PUBLIC_API_URL ||
-                   'https://88b57981-fd71-4c67-bfa8-9221a2f9ba40.preview.emergentagent.com';
+                   'https://leaderboard-app-8.ngrok.io';
 
 console.log('🔌 Socket Configuration:');
 console.log('   Backend URL:', backendUrl);

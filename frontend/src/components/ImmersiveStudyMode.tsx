@@ -307,21 +307,42 @@ export function ImmersiveStudyMode({
   };
 
   // Render Timer View (Page 1)
-  const renderTimerView = () => (
-    <View style={{ flex: 1, backgroundColor: '#000' }}>
-      {/* Centered timer content - pushed down 2 inches (144px) */}
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingTop: 144 }}>
-        <GestureDetector gesture={tapGesture}>
-          <View>
-            <Animated.Text style={[styles.timer, timerGlowStyle, { color: '#fff' }]}>
-              {formatTime(elapsedTime)}
-            </Animated.Text>
-            <Text style={styles.hintText}>Tap to pause • Swipe for rankings</Text>
-          </View>
-        </GestureDetector>
+  const renderTimerView = () => {
+    // Calculate progress for timed modes
+    const progress = totalTime && totalTime > 0 ? Math.min(elapsedTime / totalTime, 1) : 0;
+    
+    return (
+      <View style={{ flex: 1, backgroundColor: '#000' }}>
+        {/* Animated Background Fill - Bottom to Top */}
+        {totalTime && totalTime > 0 && (
+          <Animated.View
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: `${progress * 100}%`,
+              backgroundColor: accentColor,
+              opacity: 0.15,
+            }}
+            pointerEvents="none"
+          />
+        )}
+        
+        {/* Centered timer content - pushed down 2 inches (144px) */}
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingTop: 144 }}>
+          <GestureDetector gesture={tapGesture}>
+            <View>
+              <Animated.Text style={[styles.timer, timerGlowStyle, { color: '#fff' }]}>
+                {formatTime(elapsedTime)}
+              </Animated.Text>
+              <Text style={styles.hintText}>Tap to pause • Swipe for rankings</Text>
+            </View>
+          </GestureDetector>
+        </View>
       </View>
-    </View>
-  );
+    );
+  };
 
   // Render Personal Rankings View (Page 2)
   const renderPersonalRankingsView = () => {

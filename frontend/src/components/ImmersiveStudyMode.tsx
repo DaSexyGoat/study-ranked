@@ -339,8 +339,8 @@ export function ImmersiveStudyMode({
       Math.max(...personalRankings.map(u => u.period_study_time || u.total_study_time || 0)) : 1;
     
     return (
-      <GestureDetector gesture={tapGesture}>
-        <View style={styles.pageContainer}>
+      <View style={styles.pageContainer}>
+        <GestureDetector gesture={tapGesture}>
           <View style={styles.rankingsContainer}>
             <Text style={styles.rankingsTitle}>Daily Rankings</Text>
             <Text style={styles.rankingsSubtitle}>Today's Leaderboard</Text>
@@ -410,8 +410,8 @@ export function ImmersiveStudyMode({
             
             <Text style={styles.swipeHint}>Swipe to see school rankings</Text>
           </View>
-        </View>
-      </GestureDetector>
+        </GestureDetector>
+      </View>
     );
   };
 

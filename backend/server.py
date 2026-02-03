@@ -157,6 +157,16 @@ async def require_auth(request: Request) -> User:
 
 # ======================= AUTH ROUTES =======================
 
+@api_router.get("/health")
+async def health_check():
+    """Health check endpoint for monitoring and debugging"""
+    return {
+        "status": "healthy",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "service": "study-ranked-api",
+        "version": "1.0.0"
+    }
+
 @api_router.post("/auth/session")
 async def create_session(request: Request, response: Response):
     session_id = request.headers.get("X-Session-ID")

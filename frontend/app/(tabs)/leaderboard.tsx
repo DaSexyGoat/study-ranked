@@ -65,10 +65,6 @@ export default function LeaderboardScreen() {
   const [timePeriod, setTimePeriod] = useState<TimePeriod>('day');
   const [users, setUsers] = useState<LeaderUser[]>([]);
   const [refreshing, setRefreshing] = useState(false);
-  const [followStatus, setFollowStatus] = useState<{ [key: string]: boolean }>({});
-  const [messageModal, setMessageModal] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<LeaderUser | null>(null);
-  const [messageText, setMessageText] = useState('');
   const [schoolLeaderboard, setSchoolLeaderboard] = useState<any[]>([]);
   const [schoolsData, setSchoolsData] = useState<SchoolData[]>([]);
   const [selectedSchool, setSelectedSchool] = useState<SchoolData | null>(null);

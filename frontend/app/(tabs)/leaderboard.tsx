@@ -511,34 +511,29 @@ export default function LeaderboardScreen() {
               onSchoolPress={handleSchoolPress}
             />
           )}
-
-          {/* Top Contributors Per School */}
-          {schoolContributors.length > 0 && (
-            <ScrollView style={styles.contributorsScroll}>
-              <SchoolContributorsList data={schoolContributors} />
-            </ScrollView>
-          )}
         </>
       )}
       
-      {/* Leaderboard List - Only show for Global or when a school is selected */}
-      {(leaderboardType === 'global' || (leaderboardType === 'school' && selectedSchool)) && (
-        <FlatList
-          data={users}
-          renderItem={renderUser}
-          keyExtractor={(item) => item.user_id}
-          contentContainerStyle={styles.listContent}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#6366f1" />
-          }
-          ListEmptyComponent={
-            <View style={styles.emptyState}>
-              <Ionicons name="trophy-outline" size={64} color="#9ca3af" />
-              <Text style={styles.emptyText}>No rankings yet</Text>
-            </View>
-          }
-        />
-      )}
+      {/* Leaderboard List - Show for Global or School (both selected and unselected) */}
+      <FlatList
+        data={users}
+        renderItem={renderUser}
+        keyExtractor={(item) => item.user_id}
+        contentContainerStyle={styles.listContent}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#6366f1" />
+        }
+        ListEmptyComponent={
+          <View style={styles.emptyState}>
+            <Ionicons name="trophy-outline" size={64} color="#9ca3af" />
+            <Text style={styles.emptyText}>
+              {leaderboardType === 'school' && !selectedSchool 
+                ? 'No top contributors yet' 
+                : 'No rankings yet'}
+            </Text>
+          </View>
+        }
+      />
       
       {/* Message Modal */}
       <Modal

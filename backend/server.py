@@ -834,12 +834,8 @@ socket_app = socketio.ASGIApp(sio, app)
 # CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://localhost:8081",
-        "https://88b57981-fd71-4c67-bfa8-9221a2f9ba40.preview.emergentagent.com",
-    ],
+    allow_credentials=False,
+    allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
     expose_headers=["*"],

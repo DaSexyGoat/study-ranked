@@ -309,6 +309,90 @@ export default function StudyScreen() {
     }
   };
 
+  // Fullscreen Timer View
+  if (showFullscreen && isStudying) {
+    return (
+      <View style={[styles.fullscreenContainer, { backgroundColor: colors.background }]}>
+        <StatusBar hidden />
+        <ProgressBorder progress={getProgress()} color={getBorderColor()} />
+        
+        <SafeAreaView style={styles.fullscreenContent}>
+          {/* Header with minimize button */}
+          <View style={styles.fullscreenHeader}>
+            <TouchableOpacity
+              style={styles.minimizeButton}
+              onPress={() => setShowFullscreen(false)}
+            >
+              <Ionicons name="chevron-down" size={28} color={colors.text} />
+            </TouchableOpacity>
+            <Text style={[styles.fullscreenMode, { color: colors.text }]}>
+              {studyMode === 'free' ? 'Free Study' : studyMode === 'pomodoro' ? 'Pomodoro' : 'Lock In Mode'}
+            </Text>
+            <View style={{ width: 28 }} />
+          </View>
+
+          {/* Main Timer */}
+          <View style={styles.fullscreenTimerWrapper}>
+            {isOnBreak && (
+              <View style={styles.fullscreenBreakBadge}>
+                <Ionicons name="cafe" size={24} color="#10b981" />
+                <Text style={styles.fullscreenBreakText}>Break Time</Text>
+              </View>
+            )}
+            
+            <Text style={[styles.fullscreenTimer, { color: isOnBreak ? '#10b981' : colors.primary }]}>
+              {formatTime(isOnBreak ? breakTimeLeft : elapsedTime)}
+            </Text>
+
+            {/* Progress indicator text */}
+            <View style={styles.progressIndicator}>
+              {studyMode === 'pomodoro' && !isOnBreak && (
+                <Text style={styles.progressText}>
+                  {Math.round(getProgress() * 100)}% Complete
+                </Text>
+              )}
+              {studyMode === 'lockin' && (
+                <Text style={styles.progressText}>
+                  {Math.round(getProgress() * 100)}% of {lockinHours}h session
+                </Text>
+              )}
+              {studyMode === 'free' && (
+                <Text style={styles.progressText}>
+                  Hour {Math.floor(elapsedTime / 3600) + 1}
+                </Text>
+              )}
+            </View>
+
+            {/* Subject and Music info */}
+            <View style={styles.fullscreenInfo}>
+              {currentSubject && (
+                <View style={styles.fullscreenInfoRow}>
+                  <Ionicons name="book" size={20} color="#9ca3af" />
+                  <Text style={styles.fullscreenInfoText}>{currentSubject}</Text>
+                </View>
+              )}
+              {currentMusic && (
+                <View style={styles.fullscreenInfoRow}>
+                  <Ionicons name="musical-notes" size={20} color="#9ca3af" />
+                  <Text style={styles.fullscreenInfoText}>{currentMusic}</Text>
+                </View>
+              )}
+            </View>
+          </View>
+
+          {/* End Session Button */}
+          <TouchableOpacity
+            style={[styles.fullscreenEndButton, { backgroundColor: '#ef4444' }]}
+            onPress={endSession}
+          >
+            <Ionicons name="stop-circle" size={28} color="#fff" />
+            <Text style={styles.fullscreenEndText}>End Session</Text>
+          </TouchableOpacity>
+        </SafeAreaView>
+      </View>
+    );
+  }
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.scrollContent}>

@@ -1,0 +1,413 @@
+import React, { useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Dimensions,
+  StatusBar,
+  TouchableOpacity,
+  Modal,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+  withSpring,
+  interpolate,
+  Extrapolate,
+  runOnJS,
+} from 'react-native-reanimated';
+import { GestureDetector, Gesture } from 'react-native-gesture-handler';
+
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+
+interface ImmersiveStudyModeProps {
+  isVisible: boolean;
+  elapsedTime: number;
+  totalTime?: number; // For pomodoro/lockin modes
+  accentColor: string;
+  studyMode: 'free' | 'pomodoro' | 'lockin';
+  onExit: () => void;
+  onComplete?: () => void;
+}
+
+export function ImmersiveStudyMode({
+  isVisible,
+  elapsedTime,
+  totalTime,
+  accentColor,
+  studyMode,
+  onExit,
+  onComplete,
+}: ImmersiveStudyModeProps) {
+  const [showExitDialog, setShowExitDialog] = useState(false);
+  const [isCompleted, setIsCompleted] = useState(false);
+  
+  // Animation values
+  const circleScale = useSharedValue(0);
+  const overlayOpacity = useSharedValue(0);
+  const progressValue = useSharedValue(0);
+  const glowIntensity = useSharedValue(1);
+  const celebrationScale = useSharedValue(0);
+
+  // Calculate progress (0 to 1)
+  const getProgress = () => {
+    if (!totalTime) {
+      // Free mode: cycle every hour
+      return (elapsedTime % 3600) / 3600;
+    }
+    return Math.min(elapsedTime / totalTime, 1);
+  };
+
+  // Check for completion
+  useEffect(() => {
+    if (totalTime && elapsedTime >= totalTime && !isCompleted) {
+      setIsCompleted(true);
+      if (onComplete) {
+        onComplete();
+      }
+    }
+  }, [elapsedTime, totalTime, isCompleted]);
+
+  // Entry animation
+  useEffect(() => {
+    if (isVisible) {
+      // Expand circle from small to full screen
+      circleScale.value = withSpring(1, {
+        damping: 20,
+        stiffness: 90,
+      });
+      
+      overlayOpacity.value = withTiming(1, { duration: 600 });
+    } else {
+      circleScale.value = withTiming(0, { duration: 400 });
+      overlayOpacity.value = withTiming(0, { duration: 400 });
+    }
+  }, [isVisible]);
+
+  // Update progress animation
+  useEffect(() => {
+    progressValue.value = withTiming(getProgress(), { duration: 1000 });
+  }, [elapsedTime]);
+
+  // Glow pulse effect
+  useEffect(() => {
+    if (isVisible) {
+      const interval = setInterval(() => {
+        glowIntensity.value = withTiming(
+          glowIntensity.value === 1 ? 1.3 : 1,
+          { duration: 1500 }
+        );
+      }, 1500);
+      return () => clearInterval(interval);
+    }
+  }, [isVisible]);
+
+  // Celebration animation
+  useEffect(() => {
+    if (isCompleted) {
+      celebrationScale.value = withSpring(1, {
+        damping: 10,
+        stiffness: 100,
+      });
+    }
+  }, [isCompleted]);
+
+  // Circle expansion style
+  const circleStyle = useAnimatedStyle(() => {
+    const scale = interpolate(
+      circleScale.value,
+      [0, 1],
+      [0.3, Math.max(SCREEN_WIDTH, SCREEN_HEIGHT) * 2 / 280],
+      Extrapolate.CLAMP
+    );
+
+    return {
+      transform: [{ scale }],
+      opacity: overlayOpacity.value,
+    };
+  });
+
+  // Progress bar style (left-to-right fill)
+  const progressBarStyle = useAnimatedStyle(() => {
+    return {
+      width: `${progressValue.value * 100}%`,
+      backgroundColor: accentColor,
+    };
+  });
+
+  // Timer glow effect
+  const timerGlowStyle = useAnimatedStyle(() => {
+    return {
+      textShadowColor: accentColor,
+      textShadowRadius: 40 * glowIntensity.value,
+      shadowOpacity: 0.8 * glowIntensity.value,
+    };
+  });
+
+  // Exit dialog overlay style
+  const exitDialogStyle = useAnimatedStyle(() => {
+    return {
+      opacity: overlayOpacity.value * 0.7,
+    };
+  });
+
+  // Celebration animation style
+  const celebrationStyle = useAnimatedStyle(() => {
+    return {
+      transform: [{ scale: celebrationScale.value }],
+      opacity: celebrationScale.value,
+    };
+  });
+
+  // Long press gesture for exit
+  const longPressGesture = Gesture.LongPress()
+    .minDuration(800)
+    .onStart(() => {
+      runOnJS(setShowExitDialog)(true);
+      overlayOpacity.value = withTiming(0.3, { duration: 300 });
+    })
+    .onEnd(() => {
+      if (!showExitDialog) {
+        overlayOpacity.value = withTiming(1, { duration: 300 });
+      }
+    });
+
+  const formatTime = (seconds: number) => {
+    const hrs = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const handleContinue = () => {
+    setShowExitDialog(false);
+    overlayOpacity.value = withTiming(1, { duration: 300 });
+  };
+
+  const handleQuit = () => {
+    setShowExitDialog(false);
+    onExit();
+  };
+
+  if (!isVisible) return null;
+
+  return (
+    <View style={styles.container}>
+      <StatusBar hidden />
+      
+      {/* Background circle expansion */}
+      <Animated.View style={[styles.expandingCircle, circleStyle]}>
+        {/* Progress overlay (left-to-right fill) */}
+        <Animated.View style={[styles.progressOverlay, progressBarStyle]} />
+      </Animated.View>
+
+      {/* Main content */}
+      <GestureDetector gesture={longPressGesture}>
+        <View style={styles.contentContainer}>
+          {/* Timer with glow */}
+          <View style={styles.timerWrapper}>
+            <Animated.Text style={[styles.timer, timerGlowStyle, { color: '#fff' }]}>
+              {formatTime(elapsedTime)}
+            </Animated.Text>
+            
+            {/* Subtle hint */}
+            <Text style={styles.hintText}>Hold screen to pause</Text>
+          </View>
+        </View>
+      </GestureDetector>
+
+      {/* Exit confirmation dialog */}
+      <Modal
+        visible={showExitDialog}
+        transparent
+        animationType="fade"
+        onRequestClose={handleContinue}
+      >
+        <Animated.View style={[styles.dialogOverlay, exitDialogStyle]}>
+          <View style={styles.dialogContent}>
+            <Ionicons name="warning-outline" size={60} color="#f59e0b" />
+            <Text style={styles.dialogTitle}>Are you sure you want to quit?</Text>
+            <Text style={styles.dialogMessage}>You will lose your streak!</Text>
+            
+            <View style={styles.dialogButtons}>
+              <TouchableOpacity
+                style={[styles.dialogButton, styles.cancelButton]}
+                onPress={handleContinue}
+              >
+                <Text style={styles.cancelButtonText}>Never Mind</Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity
+                style={[styles.dialogButton, styles.confirmButton]}
+                onPress={handleQuit}
+              >
+                <Text style={styles.confirmButtonText}>Quit</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Animated.View>
+      </Modal>
+
+      {/* Celebration screen */}
+      {isCompleted && (
+        <Animated.View style={[styles.celebrationContainer, celebrationStyle]}>
+          <View style={styles.celebrationContent}>
+            <Ionicons name="trophy" size={80} color="#fbbf24" />
+            <Text style={styles.celebrationTitle}>You earned a streak!</Text>
+            <Text style={styles.celebrationSubtitle}>
+              Great focus session! 🎉
+            </Text>
+            
+            <TouchableOpacity
+              style={[styles.celebrationButton, { backgroundColor: accentColor }]}
+              onPress={onExit}
+            >
+              <Text style={styles.celebrationButtonText}>Awesome!</Text>
+            </TouchableOpacity>
+          </View>
+        </Animated.View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: '#000',
+  },
+  expandingCircle: {
+    position: 'absolute',
+    width: 280,
+    height: 280,
+    borderRadius: 280,
+    backgroundColor: '#0a0a0a',
+    alignSelf: 'center',
+    top: '50%',
+    marginTop: -140,
+    overflow: 'hidden',
+  },
+  progressOverlay: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    height: '100%',
+    opacity: 0.15,
+  },
+  contentContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  timerWrapper: {
+    alignItems: 'center',
+  },
+  timer: {
+    fontSize: 72,
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+    letterSpacing: -2,
+  },
+  hintText: {
+    marginTop: 40,
+    fontSize: 13,
+    color: '#666',
+    opacity: 0.5,
+    textTransform: 'uppercase',
+    letterSpacing: 2,
+  },
+  dialogOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.9)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  dialogContent: {
+    backgroundColor: '#1a1a1a',
+    borderRadius: 24,
+    padding: 32,
+    alignItems: 'center',
+    width: '90%',
+    maxWidth: 400,
+  },
+  dialogTitle: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginTop: 20,
+    textAlign: 'center',
+  },
+  dialogMessage: {
+    fontSize: 16,
+    color: '#f59e0b',
+    marginTop: 8,
+    marginBottom: 32,
+    textAlign: 'center',
+  },
+  dialogButtons: {
+    flexDirection: 'row',
+    gap: 12,
+    width: '100%',
+  },
+  dialogButton: {
+    flex: 1,
+    paddingVertical: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  cancelButton: {
+    backgroundColor: '#6366f1',
+  },
+  cancelButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  confirmButton: {
+    backgroundColor: '#333',
+    borderWidth: 1,
+    borderColor: '#444',
+  },
+  confirmButtonText: {
+    color: '#999',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  celebrationContainer: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0, 0, 0, 0.95)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  celebrationContent: {
+    alignItems: 'center',
+    padding: 32,
+  },
+  celebrationTitle: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginTop: 24,
+    textAlign: 'center',
+  },
+  celebrationSubtitle: {
+    fontSize: 18,
+    color: '#9ca3af',
+    marginTop: 12,
+    marginBottom: 40,
+    textAlign: 'center',
+  },
+  celebrationButton: {
+    paddingVertical: 16,
+    paddingHorizontal: 48,
+    borderRadius: 30,
+  },
+  celebrationButtonText: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+});

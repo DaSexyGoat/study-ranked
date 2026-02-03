@@ -671,6 +671,7 @@ async def get_questions(subject: Optional[str] = None):
 @api_router.post("/questions")
 async def create_question(question: QuestionCreate, current_user: User = Depends(require_auth)):
     question_id = f"q_{uuid.uuid4().hex[:8]}"
+    created_at = datetime.now(timezone.utc)
     question_doc = {
         "question_id": question_id,
         "user_id": current_user.user_id,
@@ -679,10 +680,21 @@ async def create_question(question: QuestionCreate, current_user: User = Depends
         "content": question.content,
         "subject": question.subject,
         "answers": [],
-        "created_at": datetime.now(timezone.utc)
+        "created_at": created_at
     }
     await db.questions.insert_one(question_doc)
-    return question_doc
+    
+    # Return clean document without MongoDB ObjectId
+    return {
+        "question_id": question_id,
+        "user_id": current_user.user_id,
+        "user_name": current_user.name,
+        "title": question.title,
+        "content": question.content,
+        "subject": question.subject,
+        "answers": [],
+        "created_at": created_at
+    }
 
 @api_router.post("/questions/{question_id}/answers")
 async def add_answer(question_id: str, answer: AnswerCreate, current_user: User = Depends(require_auth)):

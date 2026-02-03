@@ -112,10 +112,12 @@ export default function LeaderboardScreen() {
           // No school selected - fetch top 1 contributor per school and flatten into user list
           try {
             const contributorsResponse = await api.get('/schools/top-contributors?limit_per_school=1');
+            console.log('Contributors response:', contributorsResponse.data);
             // Flatten the structure to just get the users
             const flatUsers: LeaderUser[] = contributorsResponse.data
               .map((item: any) => item.top_contributors[0])
               .filter((user: any) => user !== undefined);
+            console.log('Flat users:', flatUsers);
             setTopContributorsFlat(flatUsers);
             setUsers(flatUsers);
           } catch (err) {

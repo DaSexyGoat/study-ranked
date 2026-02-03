@@ -20,6 +20,7 @@ import { api } from '../../src/services/api';
 import socketService from '../../src/services/socketService';
 import { getCountryFlag } from '../../src/utils/countryFlags';
 import { Equalizer } from '../../src/components/Equalizer';
+import { SchoolBarChart } from '../../src/components/SchoolBarChart';
 
 type LeaderboardType = 'global' | 'school';
 type TimePeriod = 'day' | 'week' | 'month';

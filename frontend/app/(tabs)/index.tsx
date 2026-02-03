@@ -255,6 +255,7 @@ export default function StudyScreen() {
       setCurrentSession(response.data);
       setIsStudying(true);
       setElapsedTime(0);
+      setShowFullscreen(true); // Auto-enter fullscreen mode
       
       // Update music and subject
       if (currentMusic || currentSubject) {

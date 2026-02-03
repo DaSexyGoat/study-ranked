@@ -457,25 +457,58 @@ export function ImmersiveStudyMode({
       <View style={styles.container}>
         <StatusBar hidden />
         
-        {/* PagerView for swipeable screens */}
-        <PagerView
-          ref={pagerRef}
-          style={styles.pagerView}
-          initialPage={0}
-          onPageSelected={(e) => {
-            setCurrentPage(e.nativeEvent.position);
-            handlePageSwipe();
-          }}
-        >
-          {/* Page 1: Timer View */}
-          {renderTimerView()}
-          
-          {/* Page 2: Personal Rankings */}
-          {renderPersonalRankingsView()}
-          
-          {/* Page 3: School Rankings */}
-          {renderSchoolRankingsView()}
-        </PagerView>
+        {/* Platform-specific swipeable view */}
+        {Platform.OS === 'web' ? (
+          // Web fallback: ScrollView with horizontal paging
+          <ScrollView
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={(e) => {
+              const page = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
+              setCurrentPage(page);
+              handlePageSwipe();
+            }}
+            style={styles.pagerView}
+          >
+            {/* Page 1: Timer View */}
+            <View style={{ width: SCREEN_WIDTH }}>
+              {renderTimerView()}
+            </View>
+            
+            {/* Page 2: Personal Rankings */}
+            <View style={{ width: SCREEN_WIDTH }}>
+              {renderPersonalRankingsView()}
+            </View>
+            
+            {/* Page 3: School Rankings */}
+            <View style={{ width: SCREEN_WIDTH }}>
+              {renderSchoolRankingsView()}
+            </View>
+          </ScrollView>
+        ) : (
+          // Native: PagerView for better performance
+          PagerView && (
+            <PagerView
+              ref={pagerRef}
+              style={styles.pagerView}
+              initialPage={0}
+              onPageSelected={(e) => {
+                setCurrentPage(e.nativeEvent.position);
+                handlePageSwipe();
+              }}
+            >
+              {/* Page 1: Timer View */}
+              {renderTimerView()}
+              
+              {/* Page 2: Personal Rankings */}
+              {renderPersonalRankingsView()}
+              
+              {/* Page 3: School Rankings */}
+              {renderSchoolRankingsView()}
+            </PagerView>
+          )
+        )}
 
         {/* Pagination Dots */}
         {showDots && (

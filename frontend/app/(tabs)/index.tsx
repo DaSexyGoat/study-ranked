@@ -148,10 +148,21 @@ export default function StudyScreen() {
   const [lockinHours, setLockinHours] = useState(2);
   const [isOnBreak, setIsOnBreak] = useState(false);
   const [breakTimeLeft, setBreakTimeLeft] = useState(0);
-  const [showFullscreen, setShowFullscreen] = useState(false);
+  const [showImmersive, setShowImmersive] = useState(false);
+  const [showCelebration, setShowCelebration] = useState(false);
   
   // Enable music detection when studying
   const { isMusicPlaying } = useMusicDetection(isStudying);
+  
+  // Calculate total time for progress bar
+  const getTotalTime = () => {
+    if (studyMode === 'pomodoro' && !isOnBreak) {
+      return pomodoroStudyMins * 60;
+    } else if (studyMode === 'lockin') {
+      return lockinHours * 3600;
+    }
+    return undefined; // Free mode has no fixed duration
+  };
   
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const appStateRef = useRef(AppState.currentState);

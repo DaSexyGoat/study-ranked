@@ -8,7 +8,7 @@ import subprocess
 import time
 
 # Backend URL
-BACKEND_URL = "https://studytracker-177.preview.emergentagent.com/api"
+BACKEND_URL = "https://animatedd.preview.emergentagent.com/api"
 
 def setup_test_user():
     """Create test user and session directly in MongoDB"""

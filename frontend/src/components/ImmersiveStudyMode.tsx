@@ -76,9 +76,9 @@ export function ImmersiveStudyMode({
     
     setLoadingRankings(true);
     try {
-      // Fetch personal rankings (global leaderboard)
+      // Fetch personal rankings (DAILY leaderboard for personal)
       const globalResponse = await api.get('/leaderboard/global', {
-        params: { period: 'month', limit: 100 }
+        params: { period: 'day', limit: 100 }
       });
       
       const globalUsers = globalResponse.data;
@@ -96,7 +96,7 @@ export function ImmersiveStudyMode({
       
       setPersonalRankings(personalData);
       
-      // Fetch school rankings if user has a school
+      // Fetch school rankings if user has a school (MONTHLY for schools)
       if (userSchoolId) {
         const schoolResponse = await api.get('/leaderboard/schools/monthly');
         const schools = schoolResponse.data;

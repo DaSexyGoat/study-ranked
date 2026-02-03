@@ -329,47 +329,64 @@ async def get_school_leaderboard():
 @api_router.get("/leaderboard/schools/monthly")
 async def get_schools_monthly_leaderboard():
     start_time, end_time = get_est_time_range("month")
+    
+    # Optimized: Single aggregation pipeline for all schools
+    pipeline = [
+        {
+            "$match": {
+                "start_time": {"$gte": start_time, "$lte": end_time},
+                "completed": True
+            }
+        },
+        {
+            "$lookup": {
+                "from": "users",
+                "localField": "user_id",
+                "foreignField": "user_id",
+                "as": "user"
+            }
+        },
+        {
+            "$unwind": "$user"
+        },
+        {
+            "$group": {
+                "_id": "$user.school_id",
+                "total_seconds": {"$sum": "$duration_seconds"}
+            }
+        }
+    ]
+    
+    # Get all monthly stats in one query
+    monthly_stats_list = await db.study_sessions.aggregate(pipeline).to_list(None)
+    monthly_stats_map = {stat["_id"]: stat["total_seconds"] for stat in monthly_stats_list}
+    
+    # Get active students count for all schools in one query
+    active_pipeline = [
+        {
+            "$match": {"is_studying": True}
+        },
+        {
+            "$group": {
+                "_id": "$school_id",
+                "count": {"$sum": 1}
+            }
+        }
+    ]
+    active_stats_list = await db.users.aggregate(active_pipeline).to_list(None)
+    active_stats_map = {stat["_id"]: stat["count"] for stat in active_stats_list}
+    
+    # Get all schools
     schools = await db.schools.find({}, {"_id": 0}).to_list(100)
     
     result = []
     for school in schools:
-        pipeline = [
-            {
-                "$lookup": {
-                    "from": "users",
-                    "localField": "user_id",
-                    "foreignField": "user_id",
-                    "as": "user"
-                }
-            },
-            {
-                "$unwind": "$user"
-            },
-            {
-                "$match": {
-                    "user.school_id": school["school_id"],
-                    "start_time": {"$gte": start_time, "$lte": end_time},
-                    "completed": True
-                }
-            },
-            {
-                "$group": {
-                    "_id": None,
-                    "total_seconds": {"$sum": "$duration_seconds"}
-                }
-            }
-        ]
-        
-        monthly_stats = await db.study_sessions.aggregate(pipeline).to_list(1)
-        monthly_seconds = monthly_stats[0]["total_seconds"] if monthly_stats else 0
-        
-        active_count = await db.users.count_documents({
-            "school_id": school["school_id"],
-            "is_studying": True
-        })
+        school_id = school["school_id"]
+        monthly_seconds = monthly_stats_map.get(school_id, 0)
+        active_count = active_stats_map.get(school_id, 0)
         
         result.append({
-            "school_id": school["school_id"],
+            "school_id": school_id,
             "name": school["name"],
             "colors": school["colors"],
             "logo": school.get("logo", "🎓"),

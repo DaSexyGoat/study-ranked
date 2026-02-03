@@ -76,17 +76,6 @@ export default function LeaderboardScreen() {
       if (leaderboardType === 'global') {
         const response = await api.get(`/leaderboard/global?period=${timePeriod}&limit=50`);
         setUsers(response.data);
-        
-        // Fetch follow status for each user
-        if (user) {
-          const currentUser = await api.get(`/users/${user.user_id}`);
-          const following = currentUser.data.following || [];
-          const statusMap: { [key: string]: boolean } = {};
-          following.forEach((userId: string) => {
-            statusMap[userId] = true;
-          });
-          setFollowStatus(statusMap);
-        }
       } else if (leaderboardType === 'school') {
         // Fetch monthly school rankings for bar chart
         const schoolsResponse = await api.get('/leaderboard/schools/monthly');

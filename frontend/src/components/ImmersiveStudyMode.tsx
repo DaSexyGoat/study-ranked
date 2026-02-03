@@ -630,6 +630,12 @@ const styles = StyleSheet.create({
     marginTop: -140,
     zIndex: 2,
   },
+  timerContentContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 3,
+  },
   contentContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -685,6 +691,26 @@ const styles = StyleSheet.create({
     backgroundColor: '#1a1a1a',
     padding: 16,
     borderRadius: 16,
+  },
+  rankingItemWithProgress: {
+    width: '100%',
+    borderRadius: 16,
+    overflow: 'hidden',
+    marginBottom: 12,
+    backgroundColor: '#1a1a1a',
+  },
+  progressBarBackground: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    borderRadius: 16,
+  },
+  rankingContent: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 16,
   },
   currentUserItem: {
     backgroundColor: '#2a2a2a',
@@ -757,54 +783,82 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#fff',
   },
-  // School Rankings
-  schoolRankingItem: {
+  // Bar Chart for Schools
+  barChartContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+    justifyContent: 'space-around',
+    width: '100%',
+    height: 300,
+    paddingHorizontal: 20,
+  },
+  barColumn: {
+    flex: 1,
     alignItems: 'center',
-    backgroundColor: '#1a1a1a',
-    padding: 16,
+    marginHorizontal: 8,
+  },
+  barWrapper: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    width: '100%',
+    marginBottom: 12,
+  },
+  bar: {
+    width: '100%',
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    paddingTop: 8,
+    minHeight: 40,
+  },
+  activeStudentsIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.3)',
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: 10,
+    gap: 4,
+  },
+  activeStudentsText: {
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: 'bold',
+  },
+  barLabelContainer: {
+    alignItems: 'center',
+    width: '100%',
+  },
+  schoolCrestSmall: {
+    width: 32,
+    height: 32,
     borderRadius: 16,
-  },
-  currentSchoolItem: {
-    backgroundColor: '#2a2a2a',
-    borderWidth: 2,
-    borderColor: '#6366f1',
-  },
-  schoolCrest: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
     backgroundColor: '#333',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 12,
+    marginBottom: 6,
   },
-  schoolLogo: {
-    fontSize: 24,
-  },
-  schoolInfo: {
-    flex: 1,
-  },
-  schoolName: {
+  schoolLogoSmall: {
     fontSize: 16,
-    fontWeight: '600',
+  },
+  schoolNameSmall: {
+    fontSize: 11,
+    color: '#999',
+    textAlign: 'center',
+    marginBottom: 4,
+  },
+  barTimeLabel: {
+    fontSize: 13,
+    fontWeight: 'bold',
     color: '#fff',
     marginBottom: 4,
   },
-  schoolStats: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  schoolStatText: {
-    fontSize: 12,
+  rankBadge: {
+    fontSize: 10,
     color: '#666',
-  },
-  liveUpdate: {
-    fontSize: 12,
-    color: '#10b981',
-    marginTop: 2,
+    fontWeight: 'bold',
   },
   noSchoolContainer: {
     alignItems: 'center',

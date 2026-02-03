@@ -452,44 +452,6 @@ export default function LeaderboardScreen() {
           </View>
         }
       />
-      
-      {/* Message Modal */}
-      <Modal
-        visible={messageModal}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setMessageModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>
-                Message {selectedUser?.name}
-              </Text>
-              <TouchableOpacity onPress={() => setMessageModal(false)}>
-                <Ionicons name="close" size={24} color="#1f2937" />
-              </TouchableOpacity>
-            </View>
-            
-            <TextInput
-              style={styles.messageInput}
-              placeholder="Type your message..."
-              value={messageText}
-              onChangeText={setMessageText}
-              multiline
-              numberOfLines={4}
-              textAlignVertical="top"
-            />
-            
-            <TouchableOpacity
-              style={[styles.sendButton, { backgroundColor: colors.primary }]}
-              onPress={sendMessage}
-            >
-              <Text style={styles.sendButtonText}>Send Message</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
     </SafeAreaView>
   );
 }

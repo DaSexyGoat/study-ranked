@@ -75,8 +75,8 @@ class StudyRankedTester:
         headers = self.get_headers(auth)
         
         # Debug output
-        if auth and self.session_token:
-            print(f"    DEBUG: Using session token: {self.session_token[:20]}...")
+        # if auth and self.session_token:
+        #     print(f"    DEBUG: Using session token: {self.session_token[:20]}...")
         
         try:
             if method.upper() == "GET":

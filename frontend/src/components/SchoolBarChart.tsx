@@ -226,15 +226,6 @@ export const SchoolBarChart: React.FC<SchoolBarChartProps> = ({
     );
   };
 
-  const getRankBadgeColor = (index: number) => {
-    switch (index) {
-      case 0: return '#FFD700'; // Gold
-      case 1: return '#C0C0C0'; // Silver
-      case 2: return '#CD7F32'; // Bronze
-      default: return '#6b7280';
-    }
-  };
-
   return (
     <View style={styles.container}>
       <Text style={styles.sectionTitle}>Ontario Universities - Monthly Rankings</Text>

@@ -448,81 +448,95 @@ export function ImmersiveStudyMode({
       statusBarTranslucent
     >
       <View style={styles.container}>
-      <StatusBar hidden />
-      
-      {/* Full-screen progress bar overlay (left-to-right fill) */}
-      <Animated.View style={[styles.progressOverlayFullScreen, progressBarStyle]} />
-      
-      {/* Background circle expansion */}
-      <Animated.View style={[styles.expandingCircle, circleStyle]} />
+        <StatusBar hidden />
+        
+        {/* PagerView for swipeable screens */}
+        <PagerView
+          ref={pagerRef}
+          style={styles.pagerView}
+          initialPage={0}
+          onPageSelected={(e) => {
+            setCurrentPage(e.nativeEvent.position);
+            handlePageSwipe();
+          }}
+        >
+          {/* Page 1: Timer View */}
+          {renderTimerView()}
+          
+          {/* Page 2: Personal Rankings */}
+          {renderPersonalRankingsView()}
+          
+          {/* Page 3: School Rankings */}
+          {renderSchoolRankingsView()}
+        </PagerView>
 
-      {/* Main content - wrap everything in GestureDetector */}
-      <GestureDetector gesture={tapGesture}>
-        <Animated.View style={styles.contentContainer}>
-          {/* Timer with glow */}
-          <View style={styles.timerWrapper}>
-            <Animated.Text style={[styles.timer, timerGlowStyle, { color: '#fff' }]}>
-              {formatTime(elapsedTime)}
-            </Animated.Text>
-            
-            {/* Subtle hint */}
-            <Text style={styles.hintText}>Tap screen to pause</Text>
-          </View>
-        </Animated.View>
-      </GestureDetector>
+        {/* Pagination Dots */}
+        {showDots && (
+          <Animated.View style={[styles.dotsContainer, dotsStyle]}>
+            {[0, 1, 2].map((index) => (
+              <View
+                key={index}
+                style={[
+                  styles.dot,
+                  currentPage === index && [styles.dotActive, { backgroundColor: accentColor }],
+                ]}
+              />
+            ))}
+          </Animated.View>
+        )}
 
-      {/* Exit confirmation dialog */}
-      <Modal
-        visible={showExitDialog}
-        transparent
-        animationType="fade"
-        onRequestClose={handleContinue}
-      >
-        <View style={styles.dialogOverlay}>
-          <View style={styles.dialogContent}>
-            <Ionicons name="warning-outline" size={60} color="#f59e0b" />
-            <Text style={styles.dialogTitle}>Are you sure you want to quit?</Text>
-            <Text style={styles.dialogMessage}>You will lose your streak!</Text>
-            
-            <View style={styles.dialogButtons}>
-              <TouchableOpacity
-                style={[styles.dialogButton, styles.cancelButton]}
-                onPress={handleContinue}
-              >
-                <Text style={styles.cancelButtonText}>Never Mind</Text>
-              </TouchableOpacity>
+        {/* Exit confirmation dialog */}
+        <Modal
+          visible={showExitDialog}
+          transparent
+          animationType="fade"
+          onRequestClose={handleContinue}
+        >
+          <View style={styles.dialogOverlay}>
+            <View style={styles.dialogContent}>
+              <Ionicons name="warning-outline" size={60} color="#f59e0b" />
+              <Text style={styles.dialogTitle}>Are you sure you want to quit?</Text>
+              <Text style={styles.dialogMessage}>You will lose your streak!</Text>
               
-              <TouchableOpacity
-                style={[styles.dialogButton, styles.confirmButton]}
-                onPress={handleQuit}
-              >
-                <Text style={styles.confirmButtonText}>Quit</Text>
-              </TouchableOpacity>
+              <View style={styles.dialogButtons}>
+                <TouchableOpacity
+                  style={[styles.dialogButton, styles.cancelButton]}
+                  onPress={handleContinue}
+                >
+                  <Text style={styles.cancelButtonText}>Never Mind</Text>
+                </TouchableOpacity>
+                
+                <TouchableOpacity
+                  style={[styles.dialogButton, styles.confirmButton]}
+                  onPress={handleQuit}
+                >
+                  <Text style={styles.confirmButtonText}>Quit</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
-        </View>
-      </Modal>
+        </Modal>
 
-      {/* Celebration screen */}
-      {isCompleted && (
-        <Animated.View style={[styles.celebrationContainer, celebrationStyle]}>
-          <View style={styles.celebrationContent}>
-            <Ionicons name="trophy" size={80} color="#fbbf24" />
-            <Text style={styles.celebrationTitle}>You earned a streak!</Text>
-            <Text style={styles.celebrationSubtitle}>
-              Great focus session! 🎉
-            </Text>
-            
-            <TouchableOpacity
-              style={[styles.celebrationButton, { backgroundColor: accentColor }]}
-              onPress={onExit}
-            >
-              <Text style={styles.celebrationButtonText}>Awesome!</Text>
-            </TouchableOpacity>
-          </View>
-        </Animated.View>
-      )}
-    </View>
+        {/* Celebration screen */}
+        {isCompleted && (
+          <Animated.View style={[styles.celebrationContainer, celebrationStyle]}>
+            <View style={styles.celebrationContent}>
+              <Ionicons name="trophy" size={80} color="#fbbf24" />
+              <Text style={styles.celebrationTitle}>You earned a streak!</Text>
+              <Text style={styles.celebrationSubtitle}>
+                Great focus session! 🎉
+              </Text>
+              
+              <TouchableOpacity
+                style={[styles.celebrationButton, { backgroundColor: accentColor }]}
+                onPress={onExit}
+              >
+                <Text style={styles.celebrationButtonText}>Awesome!</Text>
+              </TouchableOpacity>
+            </View>
+          </Animated.View>
+        )}
+      </View>
     </Modal>
   );
 }

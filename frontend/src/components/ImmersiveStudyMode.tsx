@@ -308,10 +308,18 @@ export function ImmersiveStudyMode({
 
   // Render Timer View (Page 1)
   const renderTimerView = () => (
-    <View style={styles.pageContainer}>
-      {/* Left-to-right background fill */}
-      <Animated.View 
-        style={[styles.progressFillLeftToRight, progressBarStyle]} 
+    <View style={[styles.pageContainer, { borderWidth: 3, borderColor: '#00ff00' }]}>
+      {/* DEBUG: Hard-coded 50% red fill from bottom */}
+      <View 
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: SCREEN_HEIGHT * 0.5,
+          backgroundColor: '#ff0000',
+          opacity: 0.8,
+        }}
         pointerEvents="none"
       />
       
@@ -320,6 +328,13 @@ export function ImmersiveStudyMode({
         style={[styles.expandingCircle, circleStyle]} 
         pointerEvents="none"
       />
+
+      {/* DEBUG LABEL */}
+      <View style={{ position: 'absolute', top: 40, left: 20, zIndex: 999 }} pointerEvents="none">
+        <Text style={{ color: '#00ff00', fontSize: 18, fontWeight: 'bold' }}>
+          DEBUG: CLOCK VIEW ACTIVE
+        </Text>
+      </View>
 
       {/* Main content - centered */}
       <GestureDetector gesture={tapGesture}>

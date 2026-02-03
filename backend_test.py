@@ -372,8 +372,15 @@ class StudyRankedTester:
         self.test_group_endpoints()
         self.test_notes_endpoints()
         self.test_questions_endpoints()
+        # Test logout at the end
         self.test_leaderboard_endpoints()
         self.test_milestone_endpoints()
+        
+        # Test logout last to preserve session for other tests
+        print("\n🔐 Testing Logout...")
+        success, result = self.test_endpoint("POST", "/auth/logout")
+        self.test_results["auth_logout"] = {"success": success, "details": result}
+        print(f"  POST /auth/logout: {'✅' if success else '❌'}")
         
         # Print summary
         self.print_summary()

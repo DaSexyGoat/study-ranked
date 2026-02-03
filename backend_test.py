@@ -372,24 +372,21 @@ class StudyRankedTester:
         print(f"  GET /milestones/my: {'✅' if success else '❌'}")
     
     def run_all_tests(self):
-        """Run all backend tests"""
-        print("🚀 Starting Study Ranked Backend API Tests")
+        """Run all backend tests for remaining APIs"""
+        print("🚀 Starting Study Ranked Backend API Tests - Remaining APIs Only")
         print(f"Backend URL: {BACKEND_URL}")
+        print("Testing: Auth, Users, Schools, Study Sessions, Leaderboards, Milestones")
         
         # Setup test user
         if not self.setup_test_user():
             print("❌ Failed to setup test user. Aborting tests.")
             return False
         
-        # Run all test suites
+        # Run test suites for remaining APIs only
         self.test_auth_endpoints()
         self.test_user_endpoints()
         self.test_school_endpoints()
         self.test_study_session_endpoints()
-        self.test_group_endpoints()
-        self.test_notes_endpoints()
-        self.test_questions_endpoints()
-        # Test logout at the end
         self.test_leaderboard_endpoints()
         self.test_milestone_endpoints()
         

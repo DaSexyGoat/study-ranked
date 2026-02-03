@@ -30,10 +30,10 @@ class StudyRankedTester:
         session_token = f"test_session_{timestamp}"
         
         # Create user first
-        user_cmd = f"""mongosh --eval "use('test_database'); db.users.insertOne({{user_id: '{user_id}', email: 'testuser{timestamp}@studyranked.com', name: 'Test User {timestamp}', picture: 'https://example.com/avatar.jpg', avatar_config: null, school_id: null, school_name: null, total_study_time: 0, current_streak: 0, longest_streak: 0, rank_points: 0, current_music: null, current_subject: null, milestones_achieved: [], created_at: new Date()}}); print('User created');" --quiet"""
+        user_cmd = f'mongosh --eval "use(\'test_database\'); db.users.insertOne({{user_id: \'{user_id}\', email: \'testuser{timestamp}@studyranked.com\', name: \'Test User {timestamp}\', picture: \'https://example.com/avatar.jpg\', avatar_config: null, school_id: null, school_name: null, total_study_time: 0, current_streak: 0, longest_streak: 0, rank_points: 0, current_music: null, current_subject: null, milestones_achieved: [], created_at: new Date()}}); print(\'User created\');" --quiet'
         
         # Create session separately
-        session_cmd = f"""mongosh --eval "use('test_database'); db.user_sessions.insertOne({{user_id: '{user_id}', session_token: '{session_token}', expires_at: new Date(Date.now() + 7*24*60*60*1000), created_at: new Date()}}); print('Session created');" --quiet"""
+        session_cmd = f'mongosh --eval "use(\'test_database\'); db.user_sessions.insertOne({{user_id: \'{user_id}\', session_token: \'{session_token}\', expires_at: new Date(Date.now() + 7*24*60*60*1000), created_at: new Date()}}); print(\'Session created\');" --quiet'
         
         try:
             # Create user first

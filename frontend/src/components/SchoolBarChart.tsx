@@ -31,6 +31,25 @@ interface SchoolBarChartProps {
   updatedSchoolIds?: string[]; // IDs of schools that just got updated
 }
 
+// Helper function to format hours
+const formatHours = (hours: number) => {
+  if (hours >= 1) {
+    return `${hours.toFixed(1)}h`;
+  }
+  const minutes = Math.round(hours * 60);
+  return `${minutes}m`;
+};
+
+// Helper function for rank badge colors
+const getRankBadgeColor = (index: number) => {
+  switch (index) {
+    case 0: return '#FFD700'; // Gold
+    case 1: return '#C0C0C0'; // Silver
+    case 2: return '#CD7F32'; // Bronze
+    default: return '#6b7280';
+  }
+};
+
 // Animated Bar Component
 const AnimatedBar: React.FC<{
   school: SchoolData;

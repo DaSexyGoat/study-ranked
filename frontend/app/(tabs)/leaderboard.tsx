@@ -959,4 +959,12 @@ const styles = StyleSheet.create({
   contributorsScroll: {
     flex: 1,
   },
+  topContributorsTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#fff',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    marginTop: 8,
+  },
 });

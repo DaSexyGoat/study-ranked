@@ -230,10 +230,10 @@ export function ImmersiveStudyMode({
     };
   });
 
-  // Progress bar style (bottom-to-top fill - Apple charging style)
+  // Progress bar style (left-to-right fill)
   const progressBarStyle = useAnimatedStyle(() => {
     return {
-      height: `${progressValue.value * 100}%`,
+      width: `${progressValue.value * 100}%`,
       backgroundColor: accentColor,
     };
   });

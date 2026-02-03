@@ -62,6 +62,10 @@ print('Test user and session created successfully');
         
         try:
             result = subprocess.run(mongo_cmd, shell=True, capture_output=True, text=True)
+            print(f"MongoDB command return code: {result.returncode}")
+            print(f"MongoDB stdout: {result.stdout}")
+            print(f"MongoDB stderr: {result.stderr}")
+            
             if result.returncode == 0:
                 self.user_id = user_id
                 self.session_token = session_token

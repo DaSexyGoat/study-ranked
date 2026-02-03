@@ -73,6 +73,7 @@ class School(BaseModel):
     school_id: str
     name: str
     colors: Dict[str, str]  # primary, secondary
+    logo: Optional[str] = "🎓"  # Emoji or URL to logo
     total_study_hours: int = 0
     member_count: int = 0
     monthly_hours: int = 0
@@ -82,6 +83,7 @@ class School(BaseModel):
 class SchoolCreate(BaseModel):
     name: str
     colors: Dict[str, str]
+    logo: Optional[str] = "🎓"
 
 class StudyGroup(BaseModel):
     group_id: str

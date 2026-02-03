@@ -889,10 +889,73 @@ async def get_conversation(user_id: str, current_user: User = Depends(require_au
 
 # ======================= LEADERBOARD ROUTES =======================
 
+def get_est_time_range(period: str):
+    """Get start and end times for given period in EST timezone"""
+    est = pytz.timezone('US/Eastern')
+    now_est = datetime.now(est)
+    
+    if period == "day":
+        # Today from midnight to now
+        start = now_est.replace(hour=0, minute=0, second=0, microsecond=0)
+    elif period == "week":
+        # This week from Monday midnight
+        days_since_monday = now_est.weekday()
+        start = now_est.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=days_since_monday)
+    elif period == "month":
+        # This month from 1st
+        start = now_est.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    else:
+        # All time
+        return None, None
+    
+    # Convert to UTC for MongoDB queries
+    start_utc = start.astimezone(pytz.UTC)
+    end_utc = now_est.astimezone(pytz.UTC)
+    
+    return start_utc, end_utc
+
 @api_router.get("/leaderboard/global")
-async def get_global_leaderboard(limit: int = 50):
-    users = await db.users.find({}, {"_id": 0}).sort("rank_points", -1).to_list(limit)
-    return users
+async def get_global_leaderboard(period: str = "all", limit: int = 50):
+    """
+    Get global leaderboard with optional time period filtering
+    period: "day", "week", "month", or "all"
+    """
+    start_time, end_time = get_est_time_range(period)
+    
+    if start_time and end_time:
+        # Aggregate study time for the period from study_sessions
+        pipeline = [
+            {
+                "$match": {
+                    "start_time": {"$gte": start_time, "$lte": end_time},
+                    "completed": True
+                }
+            },
+            {
+                "$group": {
+                    "_id": "$user_id",
+                    "period_study_time": {"$sum": "$duration_seconds"}
+                }
+            }
+        ]
+        
+        period_stats = await db.study_sessions.aggregate(pipeline).to_list(None)
+        period_map = {stat["_id"]: stat["period_study_time"] for stat in period_stats}
+        
+        # Get all users and add period stats
+        users = await db.users.find({}, {"_id": 0}).to_list(None)
+        for user in users:
+            user["period_study_time"] = period_map.get(user["user_id"], 0)
+        
+        # Sort by period study time
+        users.sort(key=lambda x: x["period_study_time"], reverse=True)
+        return users[:limit]
+    else:
+        # All-time leaderboard
+        users = await db.users.find({}, {"_id": 0}).sort("total_study_time", -1).to_list(limit)
+        for user in users:
+            user["period_study_time"] = user["total_study_time"]
+        return users
 
 @api_router.get("/leaderboard/school/{school_id}")
 async def get_school_user_leaderboard(school_id: str, limit: int = 50):

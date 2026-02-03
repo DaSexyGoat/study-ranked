@@ -267,32 +267,6 @@ export default function LeaderboardScreen() {
               {displayTime}
             </Text>
           </View>
-          
-          {/* Action Buttons */}
-          {!isCurrentUser && (
-            <View style={styles.actions}>
-              <TouchableOpacity
-                style={[
-                  styles.actionButton,
-                  followStatus[item.user_id] && styles.actionButtonFollowing
-                ]}
-                onPress={() => handleFollow(item)}
-              >
-                <Ionicons 
-                  name={followStatus[item.user_id] ? "checkmark" : "person-add"} 
-                  size={16} 
-                  color={followStatus[item.user_id] ? "#10b981" : "#6366f1"} 
-                />
-              </TouchableOpacity>
-              
-              <TouchableOpacity
-                style={styles.actionButton}
-                onPress={() => handleMessage(item)}
-              >
-                <Ionicons name="mail-outline" size={16} color="#6366f1" />
-              </TouchableOpacity>
-            </View>
-          )}
         </View>
       </View>
     );

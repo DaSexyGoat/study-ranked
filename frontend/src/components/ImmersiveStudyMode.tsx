@@ -176,7 +176,6 @@ export function ImmersiveStudyMode({
 
   const handleContinue = () => {
     setShowExitDialog(false);
-    overlayOpacity.value = withTiming(1, { duration: 300 });
   };
 
   const handleQuit = () => {
@@ -201,7 +200,7 @@ export function ImmersiveStudyMode({
       <Animated.View style={[styles.expandingCircle, circleStyle]} />
 
       {/* Main content - wrap everything in GestureDetector */}
-      <GestureDetector gesture={longPressGesture}>
+      <GestureDetector gesture={tapGesture}>
         <Animated.View style={styles.contentContainer}>
           {/* Timer with glow */}
           <View style={styles.timerWrapper}>

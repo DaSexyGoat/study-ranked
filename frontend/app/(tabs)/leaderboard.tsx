@@ -789,4 +789,36 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
   },
+  schoolHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: '#1a1a1a',
+    borderBottomWidth: 1,
+    borderBottomColor: '#2d2d2d',
+  },
+  backButton: {
+    padding: 8,
+    marginRight: 12,
+  },
+  schoolHeaderInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  schoolHeaderLogo: {
+    fontSize: 32,
+    marginRight: 12,
+  },
+  schoolHeaderName: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  schoolHeaderSubtext: {
+    fontSize: 12,
+    color: '#9ca3af',
+    marginTop: 2,
+  },
 });

@@ -340,10 +340,12 @@ class StudyRankedTester:
         """Test leaderboard endpoints"""
         print("\n🏆 Testing Leaderboard Endpoints...")
         
-        # Test global leaderboard
-        success, result = self.test_endpoint("GET", "/leaderboard/global", auth=False)
-        self.test_results["leaderboard_global"] = {"success": success, "details": result}
-        print(f"  GET /leaderboard/global: {'✅' if success else '❌'}")
+        # Test global leaderboard with different periods
+        periods = ["all", "day", "week", "month"]
+        for period in periods:
+            success, result = self.test_endpoint("GET", f"/leaderboard/global?period={period}", auth=False)
+            self.test_results[f"leaderboard_global_{period}"] = {"success": success, "details": result}
+            print(f"  GET /leaderboard/global (period={period}): {'✅' if success else '❌'}")
         
         # Test study time leaderboard
         success, result = self.test_endpoint("GET", "/leaderboard/study-time", auth=False)

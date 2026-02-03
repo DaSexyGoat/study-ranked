@@ -720,8 +720,21 @@ async def end_study_session(
     # Emit WebSocket event for study ended
     await sio.emit("study_ended", {
         "user_id": current_user.user_id,
-        "duration_seconds": duration_seconds
+        "duration_seconds": duration_seconds,
+        "school_id": current_user.school_id
     }, room="global_leaderboard")
+    
+    # Emit school-specific update if user has a school
+    if current_user.school_id:
+        # Get updated active count for the school
+        active_count = await db.users.count_documents({
+            "school_id": current_user.school_id,
+            "is_studying": True
+        })
+        await sio.emit("school_active_update", {
+            "school_id": current_user.school_id,
+            "active_count": active_count
+        }, room="school_leaderboard")
     
     return {
         "message": "Session ended",

@@ -362,7 +362,12 @@ export default function LeaderboardScreen() {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
-        <Text style={styles.title}>Leaderboard</Text>
+        <View style={styles.headerRow}>
+          <Text style={styles.title}>Leaderboard</Text>
+          {leaderboardType === 'school' && !selectedSchool && (
+            <LiveIndicator text="LIVE" size="medium" />
+          )}
+        </View>
       </View>
 
       {/* Main Tabs - Global / School */}

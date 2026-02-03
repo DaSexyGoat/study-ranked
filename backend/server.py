@@ -40,18 +40,16 @@ class User(BaseModel):
     avatar_config: Optional[Dict[str, str]] = None
     school_id: Optional[str] = None
     school_name: Optional[str] = None
-    country: Optional[str] = None  # Country code (e.g., "US", "CA", "GB")
-    total_study_time: int = 0  # in seconds
+    country: Optional[str] = None
+    total_study_time: int = 0
     current_streak: int = 0
     longest_streak: int = 0
     rank_points: int = 0
     current_music: Optional[str] = None
     current_subject: Optional[str] = None
-    is_studying: bool = False  # Currently in a study session
-    music_listening: bool = False  # Listening to music while studying
-    current_session_start: Optional[datetime] = None  # When current session started
-    followers: List[str] = []  # List of user_ids who follow this user
-    following: List[str] = []  # List of user_ids this user follows
+    is_studying: bool = False
+    music_listening: bool = False
+    current_session_start: Optional[datetime] = None
     milestones_achieved: List[str] = []
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
@@ -72,8 +70,8 @@ class UserUpdate(BaseModel):
 class School(BaseModel):
     school_id: str
     name: str
-    colors: Dict[str, str]  # primary, secondary
-    logo: Optional[str] = "🎓"  # Emoji or URL to logo
+    colors: Dict[str, str]
+    logo: Optional[str] = "🎓"
     total_study_hours: int = 0
     member_count: int = 0
     monthly_hours: int = 0
@@ -85,30 +83,9 @@ class SchoolCreate(BaseModel):
     colors: Dict[str, str]
     logo: Optional[str] = "🎓"
 
-class StudyGroup(BaseModel):
-    group_id: str
-    name: str
-    creator_id: str
-    members: List[str] = []
-    study_mode: str = "free"  # free, pomodoro, lockin
-    pomodoro_study_mins: int = 45
-    pomodoro_break_mins: int = 15
-    lockin_hours: float = 2.0
-    is_active_session: bool = False
-    session_start_time: Optional[datetime] = None
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class GroupCreate(BaseModel):
-    name: str
-    study_mode: str = "free"
-    pomodoro_study_mins: int = 45
-    pomodoro_break_mins: int = 15
-    lockin_hours: float = 2.0
-
 class StudySession(BaseModel):
     session_id: str
     user_id: str
-    group_id: Optional[str] = None
     start_time: datetime
     end_time: Optional[datetime] = None
     duration_seconds: int = 0
@@ -116,64 +93,6 @@ class StudySession(BaseModel):
     breaks_taken: int = 0
     early_exits: int = 0
     completed: bool = False
-
-class Note(BaseModel):
-    note_id: str
-    user_id: str
-    user_name: str
-    title: str
-    content: str
-    subject: Optional[str] = None
-    thumbs_up: int = 0
-    thumbs_up_users: List[str] = []
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class NoteCreate(BaseModel):
-    title: str
-    content: str
-    subject: Optional[str] = None
-
-class Question(BaseModel):
-    question_id: str
-    user_id: str
-    user_name: str
-    title: str
-    content: str
-    subject: Optional[str] = None
-    answers: List[Dict[str, Any]] = []
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class QuestionCreate(BaseModel):
-    title: str
-    content: str
-    subject: Optional[str] = None
-
-class Answer(BaseModel):
-    answer_id: str
-    user_id: str
-    user_name: str
-    content: str
-    thumbs_up: int = 0
-    thumbs_up_users: List[str] = []
-    is_accepted: bool = False
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class AnswerCreate(BaseModel):
-    content: str
-
-class Message(BaseModel):
-    message_id: str
-    sender_id: str
-    sender_name: str
-    receiver_id: str
-    receiver_name: str
-    content: str
-    read: bool = False
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class MessageCreate(BaseModel):
-    receiver_id: str
-    content: str
 
 class SessionData(BaseModel):
     user_id: str
@@ -201,11 +120,9 @@ MILESTONES = [
 # ======================= AUTH =======================
 
 async def get_session_token(request: Request) -> Optional[str]:
-    # Check cookie first
     session_token = request.cookies.get("session_token")
     if session_token:
         return session_token
-    # Check Authorization header
     auth_header = request.headers.get("Authorization")
     if auth_header and auth_header.startswith("Bearer "):
         return auth_header.replace("Bearer ", "")
@@ -282,8 +199,6 @@ async def create_session(request: Request, response: Response):
             "is_studying": False,
             "music_listening": False,
             "current_session_start": None,
-            "followers": [],
-            "following": [],
             "milestones_achieved": [],
             "created_at": datetime.now(timezone.utc)
         }
@@ -361,6 +276,7 @@ async def create_school(school: SchoolCreate, current_user: User = Depends(requi
         "school_id": school_id,
         "name": school.name,
         "colors": school.colors,
+        "logo": school.logo,
         "total_study_hours": 0,
         "member_count": 1,
         "monthly_hours": 0,
@@ -375,11 +291,11 @@ async def create_school(school: SchoolCreate, current_user: User = Depends(requi
         {"$set": {"school_id": school_id, "school_name": school.name}}
     )
     
-    # Return clean document without MongoDB ObjectId
     return {
         "school_id": school_id,
         "name": school.name,
         "colors": school.colors,
+        "logo": school.logo,
         "total_study_hours": 0,
         "member_count": 1,
         "monthly_hours": 0,
@@ -412,19 +328,11 @@ async def get_school_leaderboard():
 
 @api_router.get("/leaderboard/schools/monthly")
 async def get_schools_monthly_leaderboard():
-    """
-    Get schools ranked by monthly study time with active student counts
-    Returns: List of schools with their monthly totals and currently active/studying students
-    """
-    # Calculate monthly time range
     start_time, end_time = get_est_time_range("month")
-    
-    # Get all schools
     schools = await db.schools.find({}, {"_id": 0}).to_list(100)
     
     result = []
     for school in schools:
-        # Get monthly study time for this school from study_sessions
         pipeline = [
             {
                 "$lookup": {
@@ -455,7 +363,6 @@ async def get_schools_monthly_leaderboard():
         monthly_stats = await db.study_sessions.aggregate(pipeline).to_list(1)
         monthly_seconds = monthly_stats[0]["total_seconds"] if monthly_stats else 0
         
-        # Count currently active/studying students from this school
         active_count = await db.users.count_documents({
             "school_id": school["school_id"],
             "is_studying": True
@@ -472,25 +379,17 @@ async def get_schools_monthly_leaderboard():
             "member_count": school.get("member_count", 0)
         })
     
-    # Sort by monthly study time
     result.sort(key=lambda x: x["monthly_study_seconds"], reverse=True)
     return result
 
 @api_router.get("/schools/winner")
 async def get_monthly_winner():
-    """
-    Get the current month's winning school (most study hours this month)
-    """
-    # Get monthly rankings
     start_time, end_time = get_est_time_range("month")
-    
-    # Get all schools with their monthly stats
     schools = await db.schools.find({}, {"_id": 0}).to_list(100)
     
     if not schools:
         return None
     
-    # Calculate monthly study time for each school
     school_stats = []
     for school in schools:
         pipeline = [
@@ -529,7 +428,6 @@ async def get_monthly_winner():
             "monthly_study_hours": monthly_seconds / 3600
         })
     
-    # Sort by monthly study time and get winner
     school_stats.sort(key=lambda x: x["monthly_study_seconds"], reverse=True)
     
     if school_stats and school_stats[0]["monthly_study_seconds"] > 0:
@@ -539,16 +437,10 @@ async def get_monthly_winner():
 
 @api_router.get("/schools/top-contributors")
 async def get_schools_top_contributors(limit_per_school: int = 3):
-    """
-    Get top contributors for each school, grouped by school ranking
-    Returns schools in order of total monthly study time, with top contributors for each
-    """
-    # Get schools ranked by monthly study time
     schools_response = await get_schools_monthly_leaderboard()
     
     result = []
     for school in schools_response:
-        # Get top contributors for this school (monthly)
         top_users = await get_school_user_leaderboard(
             school_id=school["school_id"], 
             period="month", 
@@ -564,10 +456,6 @@ async def get_schools_top_contributors(limit_per_school: int = 3):
 
 @api_router.post("/schools/seed-ontario")
 async def seed_ontario_universities():
-    """
-    Seed the database with major Ontario universities
-    Only creates schools that don't already exist
-    """
     ontario_schools = [
         {
             "school_id": "uoft",
@@ -635,7 +523,6 @@ async def seed_ontario_universities():
     existing = []
     
     for school_data in ontario_schools:
-        # Check if school already exists
         existing_school = await db.schools.find_one({"school_id": school_data["school_id"]})
         if existing_school:
             existing.append(school_data["name"])
@@ -662,7 +549,6 @@ async def seed_ontario_universities():
 
 @api_router.post("/study/start")
 async def start_study_session(
-    group_id: Optional[str] = None,
     study_mode: str = "free",
     current_user: User = Depends(require_auth)
 ):
@@ -671,7 +557,6 @@ async def start_study_session(
     session = {
         "session_id": session_id,
         "user_id": current_user.user_id,
-        "group_id": group_id,
         "start_time": start_time,
         "end_time": None,
         "duration_seconds": 0,
@@ -698,9 +583,7 @@ async def start_study_session(
         "school_id": user_data.get("school_id")
     }, room="global_leaderboard")
     
-    # Emit school-specific update if user has a school
     if user_data.get("school_id"):
-        # Get updated active count for the school
         active_count = await db.users.count_documents({
             "school_id": user_data["school_id"],
             "is_studying": True
@@ -710,11 +593,9 @@ async def start_study_session(
             "active_count": active_count
         }, room="school_leaderboard")
     
-    # Return clean document without MongoDB ObjectId
     return {
         "session_id": session_id,
         "user_id": current_user.user_id,
-        "group_id": group_id,
         "start_time": start_time,
         "end_time": None,
         "duration_seconds": 0,
@@ -805,9 +686,7 @@ async def end_study_session(
         "school_id": current_user.school_id
     }, room="global_leaderboard")
     
-    # Emit school-specific update if user has a school
     if current_user.school_id:
-        # Get updated active count for the school
         active_count = await db.users.count_documents({
             "school_id": current_user.school_id,
             "is_studying": True
@@ -831,379 +710,22 @@ async def get_active_session(current_user: User = Depends(require_auth)):
     )
     return session
 
-# ======================= GROUP ROUTES =======================
-
-@api_router.get("/groups")
-async def get_groups(current_user: User = Depends(require_auth)):
-    groups = await db.groups.find(
-        {"members": current_user.user_id},
-        {"_id": 0}
-    ).to_list(50)
-    return groups
-
-@api_router.post("/groups")
-async def create_group(group: GroupCreate, current_user: User = Depends(require_auth)):
-    group_id = f"group_{uuid.uuid4().hex[:8]}"
-    created_at = datetime.now(timezone.utc)
-    group_doc = {
-        "group_id": group_id,
-        "name": group.name,
-        "creator_id": current_user.user_id,
-        "members": [current_user.user_id],
-        "study_mode": group.study_mode,
-        "pomodoro_study_mins": group.pomodoro_study_mins,
-        "pomodoro_break_mins": group.pomodoro_break_mins,
-        "lockin_hours": group.lockin_hours,
-        "is_active_session": False,
-        "session_start_time": None,
-        "created_at": created_at
-    }
-    await db.groups.insert_one(group_doc)
-    
-    # Return clean document without MongoDB ObjectId
-    return {
-        "group_id": group_id,
-        "name": group.name,
-        "creator_id": current_user.user_id,
-        "members": [current_user.user_id],
-        "study_mode": group.study_mode,
-        "pomodoro_study_mins": group.pomodoro_study_mins,
-        "pomodoro_break_mins": group.pomodoro_break_mins,
-        "lockin_hours": group.lockin_hours,
-        "is_active_session": False,
-        "session_start_time": None,
-        "created_at": created_at
-    }
-
-@api_router.post("/groups/{group_id}/join")
-async def join_group(group_id: str, current_user: User = Depends(require_auth)):
-    result = await db.groups.update_one(
-        {"group_id": group_id},
-        {"$addToSet": {"members": current_user.user_id}}
-    )
-    if result.matched_count == 0:
-        raise HTTPException(status_code=404, detail="Group not found")
-    return {"message": "Joined group"}
-
-@api_router.post("/groups/{group_id}/start-session")
-async def start_group_session(group_id: str, current_user: User = Depends(require_auth)):
-    group = await db.groups.find_one({"group_id": group_id}, {"_id": 0})
-    if not group:
-        raise HTTPException(status_code=404, detail="Group not found")
-    if group["creator_id"] != current_user.user_id:
-        raise HTTPException(status_code=403, detail="Only group creator can start sessions")
-    
-    await db.groups.update_one(
-        {"group_id": group_id},
-        {
-            "$set": {
-                "is_active_session": True,
-                "session_start_time": datetime.now(timezone.utc)
-            }
-        }
-    )
-    return {"message": "Session started"}
-
-@api_router.get("/groups/{group_id}/leaderboard")
-async def get_group_leaderboard(group_id: str):
-    group = await db.groups.find_one({"group_id": group_id}, {"_id": 0})
-    if not group:
-        raise HTTPException(status_code=404, detail="Group not found")
-    
-    members = await db.users.find(
-        {"user_id": {"$in": group["members"]}},
-        {"_id": 0}
-    ).sort("total_study_time", -1).to_list(100)
-    
-    return members
-
-# ======================= NOTES ROUTES =======================
-
-@api_router.get("/notes")
-async def get_notes(subject: Optional[str] = None):
-    query = {}
-    if subject:
-        query["subject"] = subject
-    notes = await db.notes.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
-    return notes
-
-@api_router.post("/notes")
-async def create_note(note: NoteCreate, current_user: User = Depends(require_auth)):
-    note_id = f"note_{uuid.uuid4().hex[:8]}"
-    created_at = datetime.now(timezone.utc)
-    note_doc = {
-        "note_id": note_id,
-        "user_id": current_user.user_id,
-        "user_name": current_user.name,
-        "title": note.title,
-        "content": note.content,
-        "subject": note.subject,
-        "thumbs_up": 0,
-        "thumbs_up_users": [],
-        "created_at": created_at
-    }
-    await db.notes.insert_one(note_doc)
-    
-    # Return clean document without MongoDB ObjectId
-    return {
-        "note_id": note_id,
-        "user_id": current_user.user_id,
-        "user_name": current_user.name,
-        "title": note.title,
-        "content": note.content,
-        "subject": note.subject,
-        "thumbs_up": 0,
-        "thumbs_up_users": [],
-        "created_at": created_at
-    }
-
-@api_router.post("/notes/{note_id}/thumbs-up")
-async def thumbs_up_note(note_id: str, current_user: User = Depends(require_auth)):
-    note = await db.notes.find_one({"note_id": note_id}, {"_id": 0})
-    if not note:
-        raise HTTPException(status_code=404, detail="Note not found")
-    
-    if current_user.user_id in note.get("thumbs_up_users", []):
-        raise HTTPException(status_code=400, detail="Already liked")
-    
-    await db.notes.update_one(
-        {"note_id": note_id},
-        {
-            "$inc": {"thumbs_up": 1},
-            "$push": {"thumbs_up_users": current_user.user_id}
-        }
-    )
-    
-    # Boost note creator's rank
-    await db.users.update_one(
-        {"user_id": note["user_id"]},
-        {"$inc": {"rank_points": 5}}
-    )
-    
-    return {"message": "Liked!"}
-
-# ======================= Q&A ROUTES =======================
-
-@api_router.get("/questions")
-async def get_questions(subject: Optional[str] = None):
-    query = {}
-    if subject:
-        query["subject"] = subject
-    questions = await db.questions.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
-    return questions
-
-@api_router.post("/questions")
-async def create_question(question: QuestionCreate, current_user: User = Depends(require_auth)):
-    question_id = f"q_{uuid.uuid4().hex[:8]}"
-    created_at = datetime.now(timezone.utc)
-    question_doc = {
-        "question_id": question_id,
-        "user_id": current_user.user_id,
-        "user_name": current_user.name,
-        "title": question.title,
-        "content": question.content,
-        "subject": question.subject,
-        "answers": [],
-        "created_at": created_at
-    }
-    await db.questions.insert_one(question_doc)
-    
-    # Return clean document without MongoDB ObjectId
-    return {
-        "question_id": question_id,
-        "user_id": current_user.user_id,
-        "user_name": current_user.name,
-        "title": question.title,
-        "content": question.content,
-        "subject": question.subject,
-        "answers": [],
-        "created_at": created_at
-    }
-
-@api_router.post("/questions/{question_id}/answers")
-async def add_answer(question_id: str, answer: AnswerCreate, current_user: User = Depends(require_auth)):
-    answer_id = f"a_{uuid.uuid4().hex[:8]}"
-    answer_doc = {
-        "answer_id": answer_id,
-        "user_id": current_user.user_id,
-        "user_name": current_user.name,
-        "content": answer.content,
-        "thumbs_up": 0,
-        "thumbs_up_users": [],
-        "is_accepted": False,
-        "created_at": datetime.now(timezone.utc).isoformat()
-    }
-    
-    await db.questions.update_one(
-        {"question_id": question_id},
-        {"$push": {"answers": answer_doc}}
-    )
-    
-    return answer_doc
-
-@api_router.post("/questions/{question_id}/answers/{answer_id}/thumbs-up")
-async def thumbs_up_answer(
-    question_id: str,
-    answer_id: str,
-    current_user: User = Depends(require_auth)
-):
-    question = await db.questions.find_one({"question_id": question_id}, {"_id": 0})
-    if not question:
-        raise HTTPException(status_code=404, detail="Question not found")
-    
-    answer = None
-    for a in question.get("answers", []):
-        if a["answer_id"] == answer_id:
-            answer = a
-            break
-    
-    if not answer:
-        raise HTTPException(status_code=404, detail="Answer not found")
-    
-    if current_user.user_id in answer.get("thumbs_up_users", []):
-        raise HTTPException(status_code=400, detail="Already liked")
-    
-    await db.questions.update_one(
-        {"question_id": question_id, "answers.answer_id": answer_id},
-        {
-            "$inc": {"answers.$.thumbs_up": 1},
-            "$push": {"answers.$.thumbs_up_users": current_user.user_id}
-        }
-    )
-    
-    # Boost answer creator's rank
-    await db.users.update_one(
-        {"user_id": answer["user_id"]},
-        {"$inc": {"rank_points": 10}}
-    )
-    
-    return {"message": "Liked!"}
-
-# ======================= FOLLOW & MESSAGE ROUTES =======================
-
-@api_router.post("/users/{user_id}/follow")
-async def follow_user(user_id: str, current_user: User = Depends(require_auth)):
-    if user_id == current_user.user_id:
-        raise HTTPException(status_code=400, detail="Cannot follow yourself")
-    
-    target_user = await db.users.find_one({"user_id": user_id}, {"_id": 0})
-    if not target_user:
-        raise HTTPException(status_code=404, detail="User not found")
-    
-    # Add to following list
-    await db.users.update_one(
-        {"user_id": current_user.user_id},
-        {"$addToSet": {"following": user_id}}
-    )
-    
-    # Add to target's followers list
-    await db.users.update_one(
-        {"user_id": user_id},
-        {"$addToSet": {"followers": current_user.user_id}}
-    )
-    
-    return {"message": "User followed successfully"}
-
-@api_router.post("/users/{user_id}/unfollow")
-async def unfollow_user(user_id: str, current_user: User = Depends(require_auth)):
-    # Remove from following list
-    await db.users.update_one(
-        {"user_id": current_user.user_id},
-        {"$pull": {"following": user_id}}
-    )
-    
-    # Remove from target's followers list
-    await db.users.update_one(
-        {"user_id": user_id},
-        {"$pull": {"followers": current_user.user_id}}
-    )
-    
-    return {"message": "User unfollowed successfully"}
-
-@api_router.get("/users/{user_id}/follow-status")
-async def get_follow_status(user_id: str, current_user: User = Depends(require_auth)):
-    user = await db.users.find_one({"user_id": current_user.user_id}, {"_id": 0})
-    is_following = user_id in user.get("following", [])
-    return {"is_following": is_following}
-
-@api_router.post("/messages")
-async def send_message(message: MessageCreate, current_user: User = Depends(require_auth)):
-    receiver = await db.users.find_one({"user_id": message.receiver_id}, {"_id": 0})
-    if not receiver:
-        raise HTTPException(status_code=404, detail="Receiver not found")
-    
-    message_id = f"msg_{uuid.uuid4().hex[:16]}"
-    message_doc = {
-        "message_id": message_id,
-        "sender_id": current_user.user_id,
-        "sender_name": current_user.name,
-        "receiver_id": message.receiver_id,
-        "receiver_name": receiver["name"],
-        "content": message.content,
-        "read": False,
-        "created_at": datetime.now(timezone.utc)
-    }
-    await db.messages.insert_one(message_doc)
-    
-    # Emit real-time notification via WebSocket
-    await sio.emit("new_message", {
-        "message_id": message_id,
-        "sender_name": current_user.name,
-        "content": message.content
-    }, room=message.receiver_id)
-    
-    return message_doc
-
-@api_router.get("/messages")
-async def get_messages(current_user: User = Depends(require_auth)):
-    # Get all conversations
-    messages = await db.messages.find({
-        "$or": [
-            {"sender_id": current_user.user_id},
-            {"receiver_id": current_user.user_id}
-        ]
-    }, {"_id": 0}).sort("created_at", -1).to_list(100)
-    return messages
-
-@api_router.get("/messages/{user_id}")
-async def get_conversation(user_id: str, current_user: User = Depends(require_auth)):
-    messages = await db.messages.find({
-        "$or": [
-            {"sender_id": current_user.user_id, "receiver_id": user_id},
-            {"sender_id": user_id, "receiver_id": current_user.user_id}
-        ]
-    }, {"_id": 0}).sort("created_at", 1).to_list(100)
-    
-    # Mark as read
-    await db.messages.update_many(
-        {"sender_id": user_id, "receiver_id": current_user.user_id, "read": False},
-        {"$set": {"read": True}}
-    )
-    
-    return messages
-
 # ======================= LEADERBOARD ROUTES =======================
 
 def get_est_time_range(period: str):
-    """Get start and end times for given period in EST timezone"""
     est = pytz.timezone('US/Eastern')
     now_est = datetime.now(est)
     
     if period == "day":
-        # Today from midnight to now
         start = now_est.replace(hour=0, minute=0, second=0, microsecond=0)
     elif period == "week":
-        # This week from Monday midnight
         days_since_monday = now_est.weekday()
         start = now_est.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=days_since_monday)
     elif period == "month":
-        # This month from 1st
         start = now_est.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     else:
-        # All time
         return None, None
     
-    # Convert to UTC for MongoDB queries
     start_utc = start.astimezone(pytz.UTC)
     end_utc = now_est.astimezone(pytz.UTC)
     
@@ -1211,14 +733,9 @@ def get_est_time_range(period: str):
 
 @api_router.get("/leaderboard/global")
 async def get_global_leaderboard(period: str = "all", limit: int = 50):
-    """
-    Get global leaderboard with optional time period filtering
-    period: "day", "week", "month", or "all"
-    """
     start_time, end_time = get_est_time_range(period)
     
     if start_time and end_time:
-        # Aggregate study time for the period from study_sessions
         pipeline = [
             {
                 "$match": {
@@ -1237,16 +754,13 @@ async def get_global_leaderboard(period: str = "all", limit: int = 50):
         period_stats = await db.study_sessions.aggregate(pipeline).to_list(None)
         period_map = {stat["_id"]: stat["period_study_time"] for stat in period_stats}
         
-        # Get all users and add period stats
         users = await db.users.find({}, {"_id": 0}).to_list(None)
         for user in users:
             user["period_study_time"] = period_map.get(user["user_id"], 0)
         
-        # Sort by period study time
         users.sort(key=lambda x: x["period_study_time"], reverse=True)
         return users[:limit]
     else:
-        # All-time leaderboard
         users = await db.users.find({}, {"_id": 0}).sort("total_study_time", -1).to_list(limit)
         for user in users:
             user["period_study_time"] = user["total_study_time"]
@@ -1254,14 +768,9 @@ async def get_global_leaderboard(period: str = "all", limit: int = 50):
 
 @api_router.get("/leaderboard/school/{school_id}")
 async def get_school_user_leaderboard(school_id: str, period: str = "month", limit: int = 50):
-    """
-    Get top contributors (users) for a specific school
-    period: "month" (default), "week", "day", or "all"
-    """
     start_time, end_time = get_est_time_range(period)
     
     if start_time and end_time:
-        # Get study time for the period from study_sessions
         pipeline = [
             {
                 "$match": {
@@ -1280,16 +789,13 @@ async def get_school_user_leaderboard(school_id: str, period: str = "month", lim
         period_stats = await db.study_sessions.aggregate(pipeline).to_list(None)
         period_map = {stat["_id"]: stat["period_study_time"] for stat in period_stats}
         
-        # Get users from this school
         users = await db.users.find({"school_id": school_id}, {"_id": 0}).to_list(None)
         for user in users:
             user["period_study_time"] = period_map.get(user["user_id"], 0)
         
-        # Sort by period study time
         users.sort(key=lambda x: x["period_study_time"], reverse=True)
         return users[:limit]
     else:
-        # All-time by rank points
         users = await db.users.find(
             {"school_id": school_id},
             {"_id": 0}

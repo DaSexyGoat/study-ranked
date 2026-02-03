@@ -88,8 +88,8 @@ print('Test user and session created successfully');
         headers = self.get_headers(auth)
         
         # Debug output
-        if auth:
-            print(f"    DEBUG: Using session token: {self.session_token}")
+        if auth and self.session_token:
+            print(f"    DEBUG: Using session token: {self.session_token[:20]}...")
         
         try:
             if method.upper() == "GET":

@@ -21,6 +21,7 @@ import socketService from '../../src/services/socketService';
 import { getCountryFlag } from '../../src/utils/countryFlags';
 import { Equalizer } from '../../src/components/Equalizer';
 
+type LeaderboardType = 'global' | 'school';
 type TimePeriod = 'day' | 'week' | 'month';
 
 interface LeaderUser {
@@ -44,6 +45,7 @@ interface LeaderUser {
 export default function LeaderboardScreen() {
   const { user } = useAuth();
   const { colors } = useTheme();
+  const [leaderboardType, setLeaderboardType] = useState<LeaderboardType>('global');
   const [timePeriod, setTimePeriod] = useState<TimePeriod>('day');
   const [users, setUsers] = useState<LeaderUser[]>([]);
   const [refreshing, setRefreshing] = useState(false);
@@ -51,6 +53,7 @@ export default function LeaderboardScreen() {
   const [messageModal, setMessageModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState<LeaderUser | null>(null);
   const [messageText, setMessageText] = useState('');
+  const [schoolLeaderboard, setSchoolLeaderboard] = useState<any[]>([]);
 
   const fetchLeaderboard = useCallback(async () => {
     try {

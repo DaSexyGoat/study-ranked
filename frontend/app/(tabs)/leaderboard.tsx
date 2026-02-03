@@ -110,15 +110,20 @@ export default function LeaderboardScreen() {
           const response = await api.get(`/leaderboard/school/${selectedSchool.school_id}?period=month&limit=50`);
           setUsers(response.data);
         } else {
-          // No school selected - fetch top contributors for all schools
+          // No school selected - fetch top 1 contributor per school and flatten into user list
           try {
-            const contributorsResponse = await api.get('/schools/top-contributors?limit_per_school=3');
-            setSchoolContributors(contributorsResponse.data);
+            const contributorsResponse = await api.get('/schools/top-contributors?limit_per_school=1');
+            // Flatten the structure to just get the users
+            const flatUsers: LeaderUser[] = contributorsResponse.data
+              .map((item: any) => item.top_contributors[0])
+              .filter((user: any) => user !== undefined);
+            setTopContributorsFlat(flatUsers);
+            setUsers(flatUsers);
           } catch (err) {
             console.error('Failed to fetch school contributors:', err);
-            setSchoolContributors([]);
+            setTopContributorsFlat([]);
+            setUsers([]);
           }
-          setUsers([]);
         }
         
         // Keep old school leaderboard for backwards compatibility

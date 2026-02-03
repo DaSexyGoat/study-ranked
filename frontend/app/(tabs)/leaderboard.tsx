@@ -205,6 +205,10 @@ export default function LeaderboardScreen() {
     return Math.min((studyTime / maxTime) * 100, 100);
   };
 
+  const handleSchoolPress = (school: SchoolData) => {
+    setSelectedSchool(school);
+  };
+
   const renderUser = ({ item, index }: { item: LeaderUser; index: number }) => {
     const maxStudyTime = users[0]?.period_study_time || 1;
     const progress = getProgressPercentage(item.period_study_time || 0, maxStudyTime);

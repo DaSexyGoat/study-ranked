@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request, Response, Cookie
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +6,11 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field
-from typing import List
+from typing import List, Optional, Dict, Any
 import uuid
-from datetime import datetime
-
+from datetime import datetime, timezone, timedelta
+import httpx
+import socketio
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,42 +20,720 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
+# Socket.IO setup
+sio = socketio.AsyncServer(async_mode='asgi', cors_allowed_origins='*')
+
+# Create the main app
 app = FastAPI()
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# ======================= MODELS =======================
 
-# Define Models
-class StatusCheck(BaseModel):
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+class User(BaseModel):
+    user_id: str
+    email: str
+    name: str
+    picture: Optional[str] = None
+    avatar_config: Optional[Dict[str, str]] = None
+    school_id: Optional[str] = None
+    school_name: Optional[str] = None
+    total_study_time: int = 0  # in seconds
+    current_streak: int = 0
+    longest_streak: int = 0
+    rank_points: int = 0
+    current_music: Optional[str] = None
+    current_subject: Optional[str] = None
+    milestones_achieved: List[str] = []
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class UserCreate(BaseModel):
+    email: str
+    name: str
+    picture: Optional[str] = None
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class UserUpdate(BaseModel):
+    avatar_config: Optional[Dict[str, str]] = None
+    school_id: Optional[str] = None
+    school_name: Optional[str] = None
+    current_music: Optional[str] = None
+    current_subject: Optional[str] = None
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.dict()
-    status_obj = StatusCheck(**status_dict)
-    _ = await db.status_checks.insert_one(status_obj.dict())
-    return status_obj
+class School(BaseModel):
+    school_id: str
+    name: str
+    colors: Dict[str, str]  # primary, secondary
+    total_study_hours: int = 0
+    member_count: int = 0
+    monthly_hours: int = 0
+    is_monthly_winner: bool = False
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    status_checks = await db.status_checks.find().to_list(1000)
-    return [StatusCheck(**status_check) for status_check in status_checks]
+class SchoolCreate(BaseModel):
+    name: str
+    colors: Dict[str, str]
 
-# Include the router in the main app
+class StudyGroup(BaseModel):
+    group_id: str
+    name: str
+    creator_id: str
+    members: List[str] = []
+    study_mode: str = "free"  # free, pomodoro, lockin
+    pomodoro_study_mins: int = 45
+    pomodoro_break_mins: int = 15
+    lockin_hours: float = 2.0
+    is_active_session: bool = False
+    session_start_time: Optional[datetime] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class GroupCreate(BaseModel):
+    name: str
+    study_mode: str = "free"
+    pomodoro_study_mins: int = 45
+    pomodoro_break_mins: int = 15
+    lockin_hours: float = 2.0
+
+class StudySession(BaseModel):
+    session_id: str
+    user_id: str
+    group_id: Optional[str] = None
+    start_time: datetime
+    end_time: Optional[datetime] = None
+    duration_seconds: int = 0
+    study_mode: str = "free"
+    breaks_taken: int = 0
+    early_exits: int = 0
+    completed: bool = False
+
+class Note(BaseModel):
+    note_id: str
+    user_id: str
+    user_name: str
+    title: str
+    content: str
+    subject: Optional[str] = None
+    thumbs_up: int = 0
+    thumbs_up_users: List[str] = []
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class NoteCreate(BaseModel):
+    title: str
+    content: str
+    subject: Optional[str] = None
+
+class Question(BaseModel):
+    question_id: str
+    user_id: str
+    user_name: str
+    title: str
+    content: str
+    subject: Optional[str] = None
+    answers: List[Dict[str, Any]] = []
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class QuestionCreate(BaseModel):
+    title: str
+    content: str
+    subject: Optional[str] = None
+
+class Answer(BaseModel):
+    answer_id: str
+    user_id: str
+    user_name: str
+    content: str
+    thumbs_up: int = 0
+    thumbs_up_users: List[str] = []
+    is_accepted: bool = False
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class AnswerCreate(BaseModel):
+    content: str
+
+class SessionData(BaseModel):
+    user_id: str
+    session_token: str
+    expires_at: datetime
+
+class Milestone(BaseModel):
+    milestone_id: str
+    name: str
+    description: str
+    hours_required: int
+    badge_icon: str
+    points_reward: int
+
+# Predefined Milestones
+MILESTONES = [
+    {"milestone_id": "m1", "name": "First Step", "description": "Study for 1 hour total", "hours_required": 1, "badge_icon": "star", "points_reward": 10},
+    {"milestone_id": "m2", "name": "Getting Started", "description": "Study for 5 hours total", "hours_required": 5, "badge_icon": "fire", "points_reward": 50},
+    {"milestone_id": "m3", "name": "Study Warrior", "description": "Study for 10 hours total", "hours_required": 10, "badge_icon": "trophy", "points_reward": 100},
+    {"milestone_id": "m4", "name": "Knowledge Seeker", "description": "Study for 25 hours total", "hours_required": 25, "badge_icon": "book", "points_reward": 250},
+    {"milestone_id": "m5", "name": "Scholar", "description": "Study for 50 hours total", "hours_required": 50, "badge_icon": "graduation-cap", "points_reward": 500},
+    {"milestone_id": "m6", "name": "Master", "description": "Study for 100 hours total", "hours_required": 100, "badge_icon": "crown", "points_reward": 1000},
+]
+
+# ======================= AUTH =======================
+
+async def get_session_token(request: Request) -> Optional[str]:
+    # Check cookie first
+    session_token = request.cookies.get("session_token")
+    if session_token:
+        return session_token
+    # Check Authorization header
+    auth_header = request.headers.get("Authorization")
+    if auth_header and auth_header.startswith("Bearer "):
+        return auth_header.replace("Bearer ", "")
+    return None
+
+async def get_current_user(request: Request) -> Optional[User]:
+    session_token = await get_session_token(request)
+    if not session_token:
+        return None
+    
+    session = await db.user_sessions.find_one({"session_token": session_token}, {"_id": 0})
+    if not session:
+        return None
+    
+    expires_at = session["expires_at"]
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    
+    if expires_at < datetime.now(timezone.utc):
+        return None
+    
+    user_doc = await db.users.find_one({"user_id": session["user_id"]}, {"_id": 0})
+    if user_doc:
+        return User(**user_doc)
+    return None
+
+async def require_auth(request: Request) -> User:
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return user
+
+# ======================= AUTH ROUTES =======================
+
+@api_router.post("/auth/session")
+async def create_session(request: Request, response: Response):
+    session_id = request.headers.get("X-Session-ID")
+    if not session_id:
+        raise HTTPException(status_code=400, detail="Missing session ID")
+    
+    async with httpx.AsyncClient() as client:
+        auth_response = await client.get(
+            "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
+            headers={"X-Session-ID": session_id}
+        )
+        
+        if auth_response.status_code != 200:
+            raise HTTPException(status_code=401, detail="Invalid session")
+        
+        user_data = auth_response.json()
+    
+    # Check if user exists
+    existing_user = await db.users.find_one({"email": user_data["email"]}, {"_id": 0})
+    
+    if existing_user:
+        user_id = existing_user["user_id"]
+    else:
+        user_id = f"user_{uuid.uuid4().hex[:12]}"
+        new_user = {
+            "user_id": user_id,
+            "email": user_data["email"],
+            "name": user_data["name"],
+            "picture": user_data.get("picture"),
+            "avatar_config": None,
+            "school_id": None,
+            "school_name": None,
+            "total_study_time": 0,
+            "current_streak": 0,
+            "longest_streak": 0,
+            "rank_points": 0,
+            "current_music": None,
+            "current_subject": None,
+            "milestones_achieved": [],
+            "created_at": datetime.now(timezone.utc)
+        }
+        await db.users.insert_one(new_user)
+    
+    # Create session
+    session_token = user_data["session_token"]
+    expires_at = datetime.now(timezone.utc) + timedelta(days=7)
+    
+    await db.user_sessions.delete_many({"user_id": user_id})
+    await db.user_sessions.insert_one({
+        "user_id": user_id,
+        "session_token": session_token,
+        "expires_at": expires_at,
+        "created_at": datetime.now(timezone.utc)
+    })
+    
+    response.set_cookie(
+        key="session_token",
+        value=session_token,
+        httponly=True,
+        secure=True,
+        samesite="none",
+        path="/",
+        max_age=7*24*60*60
+    )
+    
+    user = await db.users.find_one({"user_id": user_id}, {"_id": 0})
+    return user
+
+@api_router.get("/auth/me")
+async def get_me(current_user: User = Depends(require_auth)):
+    return current_user
+
+@api_router.post("/auth/logout")
+async def logout(request: Request, response: Response):
+    session_token = await get_session_token(request)
+    if session_token:
+        await db.user_sessions.delete_one({"session_token": session_token})
+    
+    response.delete_cookie(key="session_token", path="/")
+    return {"message": "Logged out"}
+
+# ======================= USER ROUTES =======================
+
+@api_router.put("/users/me")
+async def update_user(update: UserUpdate, current_user: User = Depends(require_auth)):
+    update_dict = {k: v for k, v in update.dict().items() if v is not None}
+    if update_dict:
+        await db.users.update_one(
+            {"user_id": current_user.user_id},
+            {"$set": update_dict}
+        )
+    user = await db.users.find_one({"user_id": current_user.user_id}, {"_id": 0})
+    return user
+
+@api_router.get("/users/{user_id}")
+async def get_user(user_id: str):
+    user = await db.users.find_one({"user_id": user_id}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user
+
+# ======================= SCHOOL ROUTES =======================
+
+@api_router.get("/schools")
+async def get_schools():
+    schools = await db.schools.find({}, {"_id": 0}).to_list(100)
+    return schools
+
+@api_router.post("/schools")
+async def create_school(school: SchoolCreate, current_user: User = Depends(require_auth)):
+    school_id = f"school_{uuid.uuid4().hex[:8]}"
+    school_doc = {
+        "school_id": school_id,
+        "name": school.name,
+        "colors": school.colors,
+        "total_study_hours": 0,
+        "member_count": 1,
+        "monthly_hours": 0,
+        "is_monthly_winner": False,
+        "created_at": datetime.now(timezone.utc)
+    }
+    await db.schools.insert_one(school_doc)
+    
+    # Add user to school
+    await db.users.update_one(
+        {"user_id": current_user.user_id},
+        {"$set": {"school_id": school_id, "school_name": school.name}}
+    )
+    
+    return school_doc
+
+@api_router.post("/schools/{school_id}/join")
+async def join_school(school_id: str, current_user: User = Depends(require_auth)):
+    school = await db.schools.find_one({"school_id": school_id}, {"_id": 0})
+    if not school:
+        raise HTTPException(status_code=404, detail="School not found")
+    
+    await db.users.update_one(
+        {"user_id": current_user.user_id},
+        {"$set": {"school_id": school_id, "school_name": school["name"]}}
+    )
+    
+    await db.schools.update_one(
+        {"school_id": school_id},
+        {"$inc": {"member_count": 1}}
+    )
+    
+    return {"message": "Joined school successfully"}
+
+@api_router.get("/schools/leaderboard")
+async def get_school_leaderboard():
+    schools = await db.schools.find({}, {"_id": 0}).sort("monthly_hours", -1).to_list(100)
+    return schools
+
+@api_router.get("/schools/winner")
+async def get_monthly_winner():
+    winner = await db.schools.find_one({"is_monthly_winner": True}, {"_id": 0})
+    return winner
+
+# ======================= STUDY SESSION ROUTES =======================
+
+@api_router.post("/study/start")
+async def start_study_session(
+    group_id: Optional[str] = None,
+    study_mode: str = "free",
+    current_user: User = Depends(require_auth)
+):
+    session_id = f"session_{uuid.uuid4().hex[:12]}"
+    session = {
+        "session_id": session_id,
+        "user_id": current_user.user_id,
+        "group_id": group_id,
+        "start_time": datetime.now(timezone.utc),
+        "end_time": None,
+        "duration_seconds": 0,
+        "study_mode": study_mode,
+        "breaks_taken": 0,
+        "early_exits": 0,
+        "completed": False
+    }
+    await db.study_sessions.insert_one(session)
+    return session
+
+@api_router.post("/study/pause/{session_id}")
+async def pause_study_session(
+    session_id: str,
+    duration_seconds: int,
+    current_user: User = Depends(require_auth)
+):
+    await db.study_sessions.update_one(
+        {"session_id": session_id, "user_id": current_user.user_id},
+        {"$set": {"duration_seconds": duration_seconds}}
+    )
+    return {"message": "Session paused"}
+
+@api_router.post("/study/early-exit/{session_id}")
+async def record_early_exit(
+    session_id: str,
+    current_user: User = Depends(require_auth)
+):
+    await db.study_sessions.update_one(
+        {"session_id": session_id, "user_id": current_user.user_id},
+        {"$inc": {"early_exits": 1}}
+    )
+    return {"show_ad": True}
+
+@api_router.post("/study/end/{session_id}")
+async def end_study_session(
+    session_id: str,
+    duration_seconds: int,
+    current_user: User = Depends(require_auth)
+):
+    await db.study_sessions.update_one(
+        {"session_id": session_id, "user_id": current_user.user_id},
+        {
+            "$set": {
+                "end_time": datetime.now(timezone.utc),
+                "duration_seconds": duration_seconds,
+                "completed": True
+            }
+        }
+    )
+    
+    # Update user total study time
+    await db.users.update_one(
+        {"user_id": current_user.user_id},
+        {"$inc": {"total_study_time": duration_seconds}}
+    )
+    
+    # Update school hours if user has a school
+    if current_user.school_id:
+        hours = duration_seconds / 3600
+        await db.schools.update_one(
+            {"school_id": current_user.school_id},
+            {"$inc": {"total_study_hours": hours, "monthly_hours": hours}}
+        )
+    
+    # Check milestones
+    user = await db.users.find_one({"user_id": current_user.user_id}, {"_id": 0})
+    total_hours = user["total_study_time"] / 3600
+    achieved = user.get("milestones_achieved", [])
+    new_milestones = []
+    
+    for milestone in MILESTONES:
+        if milestone["milestone_id"] not in achieved and total_hours >= milestone["hours_required"]:
+            new_milestones.append(milestone["milestone_id"])
+            await db.users.update_one(
+                {"user_id": current_user.user_id},
+                {
+                    "$push": {"milestones_achieved": milestone["milestone_id"]},
+                    "$inc": {"rank_points": milestone["points_reward"]}
+                }
+            )
+    
+    return {
+        "message": "Session ended",
+        "duration_seconds": duration_seconds,
+        "new_milestones": new_milestones
+    }
+
+@api_router.get("/study/active")
+async def get_active_session(current_user: User = Depends(require_auth)):
+    session = await db.study_sessions.find_one(
+        {"user_id": current_user.user_id, "completed": False},
+        {"_id": 0}
+    )
+    return session
+
+# ======================= GROUP ROUTES =======================
+
+@api_router.get("/groups")
+async def get_groups(current_user: User = Depends(require_auth)):
+    groups = await db.groups.find(
+        {"members": current_user.user_id},
+        {"_id": 0}
+    ).to_list(50)
+    return groups
+
+@api_router.post("/groups")
+async def create_group(group: GroupCreate, current_user: User = Depends(require_auth)):
+    group_id = f"group_{uuid.uuid4().hex[:8]}"
+    group_doc = {
+        "group_id": group_id,
+        "name": group.name,
+        "creator_id": current_user.user_id,
+        "members": [current_user.user_id],
+        "study_mode": group.study_mode,
+        "pomodoro_study_mins": group.pomodoro_study_mins,
+        "pomodoro_break_mins": group.pomodoro_break_mins,
+        "lockin_hours": group.lockin_hours,
+        "is_active_session": False,
+        "session_start_time": None,
+        "created_at": datetime.now(timezone.utc)
+    }
+    await db.groups.insert_one(group_doc)
+    return group_doc
+
+@api_router.post("/groups/{group_id}/join")
+async def join_group(group_id: str, current_user: User = Depends(require_auth)):
+    result = await db.groups.update_one(
+        {"group_id": group_id},
+        {"$addToSet": {"members": current_user.user_id}}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Group not found")
+    return {"message": "Joined group"}
+
+@api_router.post("/groups/{group_id}/start-session")
+async def start_group_session(group_id: str, current_user: User = Depends(require_auth)):
+    group = await db.groups.find_one({"group_id": group_id}, {"_id": 0})
+    if not group:
+        raise HTTPException(status_code=404, detail="Group not found")
+    if group["creator_id"] != current_user.user_id:
+        raise HTTPException(status_code=403, detail="Only group creator can start sessions")
+    
+    await db.groups.update_one(
+        {"group_id": group_id},
+        {
+            "$set": {
+                "is_active_session": True,
+                "session_start_time": datetime.now(timezone.utc)
+            }
+        }
+    )
+    return {"message": "Session started"}
+
+@api_router.get("/groups/{group_id}/leaderboard")
+async def get_group_leaderboard(group_id: str):
+    group = await db.groups.find_one({"group_id": group_id}, {"_id": 0})
+    if not group:
+        raise HTTPException(status_code=404, detail="Group not found")
+    
+    members = await db.users.find(
+        {"user_id": {"$in": group["members"]}},
+        {"_id": 0}
+    ).sort("total_study_time", -1).to_list(100)
+    
+    return members
+
+# ======================= NOTES ROUTES =======================
+
+@api_router.get("/notes")
+async def get_notes(subject: Optional[str] = None):
+    query = {}
+    if subject:
+        query["subject"] = subject
+    notes = await db.notes.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
+    return notes
+
+@api_router.post("/notes")
+async def create_note(note: NoteCreate, current_user: User = Depends(require_auth)):
+    note_id = f"note_{uuid.uuid4().hex[:8]}"
+    note_doc = {
+        "note_id": note_id,
+        "user_id": current_user.user_id,
+        "user_name": current_user.name,
+        "title": note.title,
+        "content": note.content,
+        "subject": note.subject,
+        "thumbs_up": 0,
+        "thumbs_up_users": [],
+        "created_at": datetime.now(timezone.utc)
+    }
+    await db.notes.insert_one(note_doc)
+    return note_doc
+
+@api_router.post("/notes/{note_id}/thumbs-up")
+async def thumbs_up_note(note_id: str, current_user: User = Depends(require_auth)):
+    note = await db.notes.find_one({"note_id": note_id}, {"_id": 0})
+    if not note:
+        raise HTTPException(status_code=404, detail="Note not found")
+    
+    if current_user.user_id in note.get("thumbs_up_users", []):
+        raise HTTPException(status_code=400, detail="Already liked")
+    
+    await db.notes.update_one(
+        {"note_id": note_id},
+        {
+            "$inc": {"thumbs_up": 1},
+            "$push": {"thumbs_up_users": current_user.user_id}
+        }
+    )
+    
+    # Boost note creator's rank
+    await db.users.update_one(
+        {"user_id": note["user_id"]},
+        {"$inc": {"rank_points": 5}}
+    )
+    
+    return {"message": "Liked!"}
+
+# ======================= Q&A ROUTES =======================
+
+@api_router.get("/questions")
+async def get_questions(subject: Optional[str] = None):
+    query = {}
+    if subject:
+        query["subject"] = subject
+    questions = await db.questions.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
+    return questions
+
+@api_router.post("/questions")
+async def create_question(question: QuestionCreate, current_user: User = Depends(require_auth)):
+    question_id = f"q_{uuid.uuid4().hex[:8]}"
+    question_doc = {
+        "question_id": question_id,
+        "user_id": current_user.user_id,
+        "user_name": current_user.name,
+        "title": question.title,
+        "content": question.content,
+        "subject": question.subject,
+        "answers": [],
+        "created_at": datetime.now(timezone.utc)
+    }
+    await db.questions.insert_one(question_doc)
+    return question_doc
+
+@api_router.post("/questions/{question_id}/answers")
+async def add_answer(question_id: str, answer: AnswerCreate, current_user: User = Depends(require_auth)):
+    answer_id = f"a_{uuid.uuid4().hex[:8]}"
+    answer_doc = {
+        "answer_id": answer_id,
+        "user_id": current_user.user_id,
+        "user_name": current_user.name,
+        "content": answer.content,
+        "thumbs_up": 0,
+        "thumbs_up_users": [],
+        "is_accepted": False,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.questions.update_one(
+        {"question_id": question_id},
+        {"$push": {"answers": answer_doc}}
+    )
+    
+    return answer_doc
+
+@api_router.post("/questions/{question_id}/answers/{answer_id}/thumbs-up")
+async def thumbs_up_answer(
+    question_id: str,
+    answer_id: str,
+    current_user: User = Depends(require_auth)
+):
+    question = await db.questions.find_one({"question_id": question_id}, {"_id": 0})
+    if not question:
+        raise HTTPException(status_code=404, detail="Question not found")
+    
+    answer = None
+    for a in question.get("answers", []):
+        if a["answer_id"] == answer_id:
+            answer = a
+            break
+    
+    if not answer:
+        raise HTTPException(status_code=404, detail="Answer not found")
+    
+    if current_user.user_id in answer.get("thumbs_up_users", []):
+        raise HTTPException(status_code=400, detail="Already liked")
+    
+    await db.questions.update_one(
+        {"question_id": question_id, "answers.answer_id": answer_id},
+        {
+            "$inc": {"answers.$.thumbs_up": 1},
+            "$push": {"answers.$.thumbs_up_users": current_user.user_id}
+        }
+    )
+    
+    # Boost answer creator's rank
+    await db.users.update_one(
+        {"user_id": answer["user_id"]},
+        {"$inc": {"rank_points": 10}}
+    )
+    
+    return {"message": "Liked!"}
+
+# ======================= LEADERBOARD ROUTES =======================
+
+@api_router.get("/leaderboard/global")
+async def get_global_leaderboard(limit: int = 50):
+    users = await db.users.find({}, {"_id": 0}).sort("rank_points", -1).to_list(limit)
+    return users
+
+@api_router.get("/leaderboard/school/{school_id}")
+async def get_school_user_leaderboard(school_id: str, limit: int = 50):
+    users = await db.users.find(
+        {"school_id": school_id},
+        {"_id": 0}
+    ).sort("rank_points", -1).to_list(limit)
+    return users
+
+@api_router.get("/leaderboard/study-time")
+async def get_study_time_leaderboard(limit: int = 50):
+    users = await db.users.find({}, {"_id": 0}).sort("total_study_time", -1).to_list(limit)
+    return users
+
+# ======================= MILESTONES =======================
+
+@api_router.get("/milestones")
+async def get_all_milestones():
+    return MILESTONES
+
+@api_router.get("/milestones/my")
+async def get_my_milestones(current_user: User = Depends(require_auth)):
+    achieved = current_user.milestones_achieved
+    result = []
+    for m in MILESTONES:
+        milestone = m.copy()
+        milestone["achieved"] = m["milestone_id"] in achieved
+        result.append(milestone)
+    return result
+
+# Include router
 app.include_router(api_router)
 
+# Socket.IO app
+socket_app = socketio.ASGIApp(sio, app)
+
+# CORS
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
@@ -63,12 +742,32 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
+# Logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
+# Socket.IO events
+@sio.event
+async def connect(sid, environ):
+    logger.info(f"Client connected: {sid}")
+
+@sio.event
+async def disconnect(sid):
+    logger.info(f"Client disconnected: {sid}")
+
+@sio.event
+async def join_study_room(sid, data):
+    room = data.get("room", "global")
+    await sio.enter_room(sid, room)
+    await sio.emit("user_joined", {"sid": sid}, room=room)
+
+@sio.event
+async def study_update(sid, data):
+    room = data.get("room", "global")
+    await sio.emit("leaderboard_update", data, room=room)
 
 @app.on_event("shutdown")
 async def shutdown_db_client():

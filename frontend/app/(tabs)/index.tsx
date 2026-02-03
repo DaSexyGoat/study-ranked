@@ -550,6 +550,7 @@ export default function StudyScreen() {
         </View>
       </Modal>
     </SafeAreaView>
+    </>
   );
 }
 

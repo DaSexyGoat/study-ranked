@@ -408,6 +408,72 @@ async def get_school_leaderboard():
     schools = await db.schools.find({}, {"_id": 0}).sort("monthly_hours", -1).to_list(100)
     return schools
 
+@api_router.get("/leaderboard/schools/monthly")
+async def get_schools_monthly_leaderboard():
+    """
+    Get schools ranked by monthly study time with active student counts
+    Returns: List of schools with their monthly totals and currently active/studying students
+    """
+    # Calculate monthly time range
+    start_time, end_time = get_est_time_range("month")
+    
+    # Get all schools
+    schools = await db.schools.find({}, {"_id": 0}).to_list(100)
+    
+    result = []
+    for school in schools:
+        # Get monthly study time for this school from study_sessions
+        pipeline = [
+            {
+                "$lookup": {
+                    "from": "users",
+                    "localField": "user_id",
+                    "foreignField": "user_id",
+                    "as": "user"
+                }
+            },
+            {
+                "$unwind": "$user"
+            },
+            {
+                "$match": {
+                    "user.school_id": school["school_id"],
+                    "start_time": {"$gte": start_time, "$lte": end_time},
+                    "completed": True
+                }
+            },
+            {
+                "$group": {
+                    "_id": None,
+                    "total_seconds": {"$sum": "$duration_seconds"}
+                }
+            }
+        ]
+        
+        monthly_stats = await db.study_sessions.aggregate(pipeline).to_list(1)
+        monthly_seconds = monthly_stats[0]["total_seconds"] if monthly_stats else 0
+        
+        # Count currently active/studying students from this school
+        active_count = await db.users.count_documents({
+            "school_id": school["school_id"],
+            "is_studying": True
+        })
+        
+        result.append({
+            "school_id": school["school_id"],
+            "name": school["name"],
+            "colors": school["colors"],
+            "logo": school.get("logo", "🎓"),
+            "monthly_study_seconds": monthly_seconds,
+            "monthly_study_hours": monthly_seconds / 3600,
+            "active_students_count": active_count,
+            "member_count": school.get("member_count", 0)
+        })
+    
+    # Sort by monthly study time
+    result.sort(key=lambda x: x["monthly_study_seconds"], reverse=True)
+    return result
+
 @api_router.get("/schools/winner")
 async def get_monthly_winner():
     winner = await db.schools.find_one({"is_monthly_winner": True}, {"_id": 0})

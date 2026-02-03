@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Backend API Testing for Study Ranked App
-Tests all backend endpoints with proper authentication
+Backend API Testing for Study Ranked App - Remaining APIs Only
+Tests remaining backend APIs after removing groups, notes, questions, messages, and follow/unfollow features.
 """
 
 import requests
